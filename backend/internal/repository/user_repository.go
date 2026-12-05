@@ -2,12 +2,10 @@ package repository
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
-
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/JubMatrix/school-managment-system/backend/internal/database"
 
 	"github.com/JubMatrix/school-managment-system/backend/internal/models"
 )
@@ -26,11 +24,11 @@ type UserRepository interface {
 }
 
 type pgUserRepository struct {
-	pool *pgxpool.Pool
+	pool *database.DB
 }
 
 // NewUserRepository returns a PostgreSQL-backed UserRepository.
-func NewUserRepository(pool *pgxpool.Pool) UserRepository {
+func NewUserRepository(pool *database.DB) UserRepository {
 	return &pgUserRepository{pool: pool}
 }
 
@@ -45,7 +43,7 @@ func (r *pgUserRepository) FindByEmail(ctx context.Context, email string) (*mode
 		&u.ID, &u.Name, &u.Email, &u.PasswordHash, &u.Role, &u.IsActive, &u.CreatedAt, &u.UpdatedAt,
 	)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrUserNotFound
 		}
 		return nil, fmt.Errorf("find user by email: %w", err)
@@ -64,7 +62,7 @@ func (r *pgUserRepository) FindByID(ctx context.Context, id int64) (*models.User
 		&u.ID, &u.Name, &u.Email, &u.PasswordHash, &u.Role, &u.IsActive, &u.CreatedAt, &u.UpdatedAt,
 	)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrUserNotFound
 		}
 		return nil, fmt.Errorf("find user by id: %w", err)
@@ -98,8 +96,7 @@ func (r *pgUserRepository) Create(ctx context.Context, user *models.User) (*mode
 		&created.UpdatedAt,
 	)
 	if err != nil {
-		var pgErr *pgconn.PgError
-		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+		if code, _ := pgErrorCode(err); code == "23505" {
 			return nil, ErrEmailExists
 		}
 		return nil, fmt.Errorf("create user: %w", err)

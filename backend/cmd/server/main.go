@@ -28,13 +28,20 @@ func main() {
 		log.Fatalf("Failed to load config: %v", err)
 	}
 
-	// Connect to the database
-	pool, err := database.Connect(cfg.DBURL())
+	// Open the SQLite file (it is created with the tables and demo data on the first run)
+	pool, err := database.Open(cfg.DatabasePath, cfg.SQLDir)
 	if err != nil {
-		log.Fatalf("Failed to connect to database: %v", err)
+		log.Fatalf("Failed to open database: %v", err)
 	}
 	defer pool.Close()
-	log.Println("Connected to database successfully")
+	log.Printf("Using database %s", cfg.DatabasePath)
+
+	if cfg.JWTSecret == "" {
+		cfg.JWTSecret, err = database.SecretFile(cfg.DatabasePath)
+		if err != nil {
+			log.Fatalf("Failed to make JWT secret: %v", err)
+		}
+	}
 
 	// Wire dependencies
 	userRepo := repository.NewUserRepository(pool)

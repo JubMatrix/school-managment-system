@@ -3,8 +3,7 @@ package repository
 import (
 	"context"
 	"fmt"
-
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/JubMatrix/school-managment-system/backend/internal/database"
 
 	"github.com/JubMatrix/school-managment-system/backend/internal/models"
 )
@@ -19,11 +18,11 @@ type DashboardRepository interface {
 }
 
 type pgDashboardRepository struct {
-	pool *pgxpool.Pool
+	pool *database.DB
 }
 
 // NewDashboardRepository returns a PostgreSQL-backed DashboardRepository.
-func NewDashboardRepository(pool *pgxpool.Pool) DashboardRepository {
+func NewDashboardRepository(pool *database.DB) DashboardRepository {
 	return &pgDashboardRepository{pool: pool}
 }
 
@@ -72,7 +71,7 @@ func (r *pgDashboardRepository) labelCounts(ctx context.Context, query string, c
 func (r *pgDashboardRepository) RecentAttendance(ctx context.Context, classIDs []int64, days int) ([]models.DayAttendance, error) {
 	rows, err := r.pool.Query(ctx, `
 		SELECT * FROM (
-			SELECT to_char(date, 'YYYY-MM-DD'),
+			SELECT strftime('%Y-%m-%d', date),
 			       COUNT(*) FILTER (WHERE status = 'present'),
 			       COUNT(*) FILTER (WHERE status = 'late'),
 			       COUNT(*) FILTER (WHERE status = 'absent'),

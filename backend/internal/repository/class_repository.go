@@ -2,11 +2,10 @@ package repository
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
-
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/JubMatrix/school-managment-system/backend/internal/database"
 
 	"github.com/JubMatrix/school-managment-system/backend/internal/models"
 	"github.com/JubMatrix/school-managment-system/backend/internal/utils"
@@ -30,11 +29,11 @@ type ClassRepository interface {
 }
 
 type pgClassRepository struct {
-	pool *pgxpool.Pool
+	pool *database.DB
 }
 
 // NewClassRepository returns a PostgreSQL-backed ClassRepository.
-func NewClassRepository(pool *pgxpool.Pool) ClassRepository {
+func NewClassRepository(pool *database.DB) ClassRepository {
 	return &pgClassRepository{pool: pool}
 }
 
@@ -68,7 +67,7 @@ func (r *pgClassRepository) GetByID(ctx context.Context, id int64) (*models.Clas
 		&c.ID, &c.Name, &c.Section, &c.CreatedAt, &c.UpdatedAt,
 	)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrClassNotFound
 		}
 		return nil, fmt.Errorf("get class by id: %w", err)
@@ -174,7 +173,7 @@ func (r *pgClassRepository) Update(ctx context.Context, id int64, req models.Cla
 		&c.ID, &c.Name, &c.Section, &c.CreatedAt, &c.UpdatedAt,
 	)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrClassNotFound
 		}
 		if code, _ := pgErrorCode(err); code == "23505" {

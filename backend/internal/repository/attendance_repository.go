@@ -4,9 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/JubMatrix/school-managment-system/backend/internal/database"
 	"time"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/JubMatrix/school-managment-system/backend/internal/models"
 	"github.com/JubMatrix/school-managment-system/backend/internal/utils"
@@ -23,11 +22,11 @@ type AttendanceRepository interface {
 }
 
 type pgAttendanceRepository struct {
-	pool *pgxpool.Pool
+	pool *database.DB
 }
 
 // NewAttendanceRepository returns a PostgreSQL-backed AttendanceRepository.
-func NewAttendanceRepository(pool *pgxpool.Pool) AttendanceRepository {
+func NewAttendanceRepository(pool *database.DB) AttendanceRepository {
 	return &pgAttendanceRepository{pool: pool}
 }
 

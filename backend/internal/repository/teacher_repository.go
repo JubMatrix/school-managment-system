@@ -2,11 +2,10 @@ package repository
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
-
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/JubMatrix/school-managment-system/backend/internal/database"
 
 	"github.com/JubMatrix/school-managment-system/backend/internal/models"
 	"github.com/JubMatrix/school-managment-system/backend/internal/utils"
@@ -27,11 +26,11 @@ type TeacherRepository interface {
 }
 
 type pgTeacherRepository struct {
-	pool *pgxpool.Pool
+	pool *database.DB
 }
 
 // NewTeacherRepository returns a PostgreSQL-backed TeacherRepository.
-func NewTeacherRepository(pool *pgxpool.Pool) TeacherRepository {
+func NewTeacherRepository(pool *database.DB) TeacherRepository {
 	return &pgTeacherRepository{pool: pool}
 }
 
@@ -88,7 +87,7 @@ func (r *pgTeacherRepository) GetByID(ctx context.Context, id int64) (*models.Te
 		&t.Phone, &t.Qualification, &t.Designation, &t.CreatedAt, &t.UpdatedAt,
 	)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrTeacherNotFound
 		}
 		return nil, fmt.Errorf("get teacher by id: %w", err)
@@ -158,7 +157,7 @@ func (r *pgTeacherRepository) Update(ctx context.Context, id int64, name, email 
 		WHERE t.id = $1
 	`, id).Scan(&userID, &currentActive)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrTeacherNotFound
 		}
 		return nil, fmt.Errorf("lookup teacher for update: %w", err)
@@ -208,7 +207,7 @@ func (r *pgTeacherRepository) Delete(ctx context.Context, id int64) error {
 
 	var userID int64
 	if err := tx.QueryRow(ctx, `SELECT user_id FROM teachers WHERE id = $1`, id).Scan(&userID); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return ErrTeacherNotFound
 		}
 		return fmt.Errorf("lookup teacher for delete: %w", err)

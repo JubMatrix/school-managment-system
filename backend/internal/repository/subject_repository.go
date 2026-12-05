@@ -2,11 +2,10 @@ package repository
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
-
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/JubMatrix/school-managment-system/backend/internal/database"
 
 	"github.com/JubMatrix/school-managment-system/backend/internal/models"
 	"github.com/JubMatrix/school-managment-system/backend/internal/utils"
@@ -31,11 +30,11 @@ type SubjectRepository interface {
 }
 
 type pgSubjectRepository struct {
-	pool *pgxpool.Pool
+	pool *database.DB
 }
 
 // NewSubjectRepository returns a PostgreSQL-backed SubjectRepository.
-func NewSubjectRepository(pool *pgxpool.Pool) SubjectRepository {
+func NewSubjectRepository(pool *database.DB) SubjectRepository {
 	return &pgSubjectRepository{pool: pool}
 }
 
@@ -71,7 +70,7 @@ func (r *pgSubjectRepository) GetByID(ctx context.Context, id int64) (*models.Su
 		&s.TeacherID, &s.TeacherName, &s.CreatedAt, &s.UpdatedAt,
 	)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrSubjectNotFound
 		}
 		return nil, fmt.Errorf("get subject by id: %w", err)
@@ -204,7 +203,7 @@ func (r *pgSubjectRepository) Update(ctx context.Context, id int64, req models.S
 	var updatedID int64
 	err := r.pool.QueryRow(ctx, query, req.Name, req.ClassID, req.TeacherID, id).Scan(&updatedID)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrSubjectNotFound
 		}
 		if code, _ := pgErrorCode(err); code == "23503" {
@@ -262,7 +261,7 @@ func (r *pgSubjectRepository) IsSubjectInStudentClass(ctx context.Context, subje
 	return exists, nil
 }
 
-func scanSubjects(rows pgx.Rows, total int64) ([]models.Subject, int64, error) {
+func scanSubjects(rows *sql.Rows, total int64) ([]models.Subject, int64, error) {
 	var items []models.Subject
 	for rows.Next() {
 		var s models.Subject

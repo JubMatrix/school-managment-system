@@ -2,9 +2,9 @@ package repository
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
-
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/JubMatrix/school-managment-system/backend/internal/database"
 
 	"github.com/JubMatrix/school-managment-system/backend/internal/models"
 	"github.com/JubMatrix/school-managment-system/backend/internal/utils"
@@ -25,11 +25,11 @@ type SiteRepository interface {
 }
 
 type pgSiteRepository struct {
-	pool *pgxpool.Pool
+	pool *database.DB
 }
 
 // NewSiteRepository returns a PostgreSQL-backed SiteRepository.
-func NewSiteRepository(pool *pgxpool.Pool) SiteRepository {
+func NewSiteRepository(pool *database.DB) SiteRepository {
 	return &pgSiteRepository{pool: pool}
 }
 
@@ -189,12 +189,11 @@ func (r *pgSiteRepository) Counts(ctx context.Context) (*models.SchoolCounts, er
 func (r *pgSiteRepository) PublicTeachers(ctx context.Context) ([]models.PublicTeacher, error) {
 	rows, err := r.pool.Query(ctx, `
 		SELECT t.id, u.name, COALESCE(t.designation, ''), COALESCE(t.qualification, ''),
-		       COALESCE(ARRAY_AGG(DISTINCT s.name) FILTER (WHERE s.name IS NOT NULL), '{}')
+		       (SELECT json_group_array(name) FROM (
+		            SELECT DISTINCT s.name FROM subjects s WHERE s.teacher_id = t.id ORDER BY s.name))
 		FROM teachers t
 		INNER JOIN users u ON u.id = t.user_id
-		LEFT JOIN subjects s ON s.teacher_id = t.id
 		WHERE u.is_active
-		GROUP BY t.id, u.name, t.designation, t.qualification
 		ORDER BY CASE t.designation
 		           WHEN 'Headmaster' THEN 0 WHEN 'Assistant Headmaster' THEN 1
 		           WHEN 'Senior Teacher' THEN 2 ELSE 3 END, t.id
@@ -207,8 +206,13 @@ func (r *pgSiteRepository) PublicTeachers(ctx context.Context) ([]models.PublicT
 	items := []models.PublicTeacher{}
 	for rows.Next() {
 		var t models.PublicTeacher
-		if err := rows.Scan(&t.ID, &t.Name, &t.Designation, &t.Qualification, &t.Subjects); err != nil {
+		var subjects string
+		if err := rows.Scan(&t.ID, &t.Name, &t.Designation, &t.Qualification, &subjects); err != nil {
 			return nil, fmt.Errorf("scan public teacher: %w", err)
+		}
+		t.Subjects = []string{}
+		if err := json.Unmarshal([]byte(subjects), &t.Subjects); err != nil {
+			return nil, fmt.Errorf("read teacher subjects: %w", err)
 		}
 		items = append(items, t)
 	}

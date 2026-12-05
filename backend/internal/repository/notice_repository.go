@@ -2,11 +2,10 @@ package repository
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
-
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/JubMatrix/school-managment-system/backend/internal/database"
 
 	"github.com/JubMatrix/school-managment-system/backend/internal/models"
 	"github.com/JubMatrix/school-managment-system/backend/internal/utils"
@@ -24,11 +23,11 @@ type NoticeRepository interface {
 }
 
 type pgNoticeRepository struct {
-	pool *pgxpool.Pool
+	pool *database.DB
 }
 
 // NewNoticeRepository returns a PostgreSQL-backed NoticeRepository.
-func NewNoticeRepository(pool *pgxpool.Pool) NoticeRepository {
+func NewNoticeRepository(pool *database.DB) NoticeRepository {
 	return &pgNoticeRepository{pool: pool}
 }
 
@@ -39,7 +38,7 @@ const noticeSelect = `
 	INNER JOIN users u ON u.id = n.created_by
 `
 
-func scanNotice(row pgx.Row) (*models.Notice, error) {
+func scanNotice(row database.Row) (*models.Notice, error) {
 	var n models.Notice
 	if err := row.Scan(&n.ID, &n.Title, &n.Body, &n.Audience, &n.Category, &n.IsImportant,
 		&n.CreatedBy, &n.CreatedByName, &n.CreatedAt, &n.UpdatedAt); err != nil {
@@ -63,7 +62,7 @@ func (r *pgNoticeRepository) Create(ctx context.Context, req models.NoticeReques
 func (r *pgNoticeRepository) GetByID(ctx context.Context, id int64) (*models.Notice, error) {
 	n, err := scanNotice(r.pool.QueryRow(ctx, noticeSelect+` WHERE n.id = $1`, id))
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrNoticeNotFound
 		}
 		return nil, fmt.Errorf("get notice: %w", err)

@@ -12,11 +12,8 @@ import (
 // Config holds all configuration for the application.
 type Config struct {
 	AppPort      string
-	DBHost       string
-	DBPort       string
-	DBUser       string
-	DBPassword   string
-	DBName       string
+	DatabasePath string
+	SQLDir       string
 	JWTSecret    string
 	JWTExpiryHrs int
 	CORSOrigins  []string
@@ -35,33 +32,16 @@ func Load() (*Config, error) {
 
 	cfg := &Config{
 		AppPort:      getEnv("APP_PORT", "8080"),
-		DBHost:       getEnv("DB_HOST", "localhost"),
-		DBPort:       getEnv("DB_PORT", "5432"),
-		DBUser:       getEnv("DB_USER", "postgres"),
-		DBPassword:   getEnv("DB_PASSWORD", ""),
-		DBName:       getEnv("DB_NAME", "school_management"),
+		DatabasePath: getEnv("DATABASE_PATH", "data/school.db"),
+		SQLDir:       getEnv("SQL_DIR", "../database"),
 		JWTSecret:    getEnv("JWT_SECRET", ""),
 		JWTExpiryHrs: jwtExpiry,
 		CORSOrigins:  splitList(getEnv("CORS_ORIGINS", "http://localhost:5173")),
 		StaticDir:    getEnv("STATIC_DIR", "../frontend/dist"),
 	}
 
-	if cfg.DBPassword == "" {
-		return nil, fmt.Errorf("DB_PASSWORD is required")
-	}
-	if cfg.JWTSecret == "" {
-		return nil, fmt.Errorf("JWT_SECRET is required")
-	}
-
+	// JWT_SECRET is optional: without it a random secret is made once and kept in data/jwt_secret
 	return cfg, nil
-}
-
-// DBURL returns the full PostgreSQL connection string.
-func (c *Config) DBURL() string {
-	return fmt.Sprintf(
-		"postgres://%s:%s@%s:%s/%s?sslmode=disable",
-		c.DBUser, c.DBPassword, c.DBHost, c.DBPort, c.DBName,
-	)
 }
 
 func getEnv(key, fallback string) string {

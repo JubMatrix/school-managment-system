@@ -2,12 +2,11 @@ package repository
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
+	"github.com/JubMatrix/school-managment-system/backend/internal/database"
 	"time"
-
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/JubMatrix/school-managment-system/backend/internal/models"
 	"github.com/JubMatrix/school-managment-system/backend/internal/utils"
@@ -35,11 +34,11 @@ type ExamRepository interface {
 }
 
 type pgExamRepository struct {
-	pool *pgxpool.Pool
+	pool *database.DB
 }
 
 // NewExamRepository returns a PostgreSQL-backed ExamRepository.
-func NewExamRepository(pool *pgxpool.Pool) ExamRepository {
+func NewExamRepository(pool *database.DB) ExamRepository {
 	return &pgExamRepository{pool: pool}
 }
 
@@ -47,7 +46,7 @@ const examColumns = `
 	e.id, e.name, e.class_id, c.name, c.section, e.exam_date, e.created_at, e.updated_at
 `
 
-func scanExam(row pgx.Row) (*models.Exam, error) {
+func scanExam(row database.Row) (*models.Exam, error) {
 	var e models.Exam
 	var date time.Time
 	if err := row.Scan(&e.ID, &e.Name, &e.ClassID, &e.ClassName, &e.ClassSection, &date, &e.CreatedAt, &e.UpdatedAt); err != nil {
@@ -79,7 +78,7 @@ func (r *pgExamRepository) GetByID(ctx context.Context, id int64) (*models.Exam,
 		WHERE e.id = $1
 	`, id))
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrExamNotFound
 		}
 		return nil, fmt.Errorf("get exam: %w", err)
@@ -305,10 +304,12 @@ func (r *pgExamRepository) ListClassStudents(ctx context.Context, classID int64)
 // LatestExamIDs returns the newest exam of every class that has marks.
 func (r *pgExamRepository) LatestExamIDs(ctx context.Context) ([]int64, error) {
 	rows, err := r.pool.Query(ctx, `
-		SELECT DISTINCT ON (e.class_id) e.id
-		FROM exams e
-		WHERE EXISTS (SELECT 1 FROM marks m WHERE m.exam_id = e.id)
-		ORDER BY e.class_id, e.exam_date DESC, e.id DESC
+		SELECT (SELECT e.id FROM exams e
+		        WHERE e.class_id = c.id AND EXISTS (SELECT 1 FROM marks m WHERE m.exam_id = e.id)
+		        ORDER BY e.exam_date DESC, e.id DESC LIMIT 1) AS exam_id
+		FROM classes c
+		WHERE exam_id IS NOT NULL
+		ORDER BY c.id
 	`)
 	if err != nil {
 		return nil, fmt.Errorf("latest exams: %w", err)

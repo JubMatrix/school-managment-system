@@ -2,12 +2,11 @@ package repository
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
+	"github.com/JubMatrix/school-managment-system/backend/internal/database"
 	"time"
-
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/JubMatrix/school-managment-system/backend/internal/models"
 	"github.com/JubMatrix/school-managment-system/backend/internal/utils"
@@ -35,11 +34,11 @@ type FeeRepository interface {
 }
 
 type pgFeeRepository struct {
-	pool *pgxpool.Pool
+	pool *database.DB
 }
 
 // NewFeeRepository returns a PostgreSQL-backed FeeRepository.
-func NewFeeRepository(pool *pgxpool.Pool) FeeRepository {
+func NewFeeRepository(pool *database.DB) FeeRepository {
 	return &pgFeeRepository{pool: pool}
 }
 
@@ -52,7 +51,7 @@ const feeSelect = `
 	INNER JOIN classes c ON c.id = st.class_id
 `
 
-func scanFee(row pgx.Row) (*models.Fee, error) {
+func scanFee(row database.Row) (*models.Fee, error) {
 	var f models.Fee
 	var due time.Time
 	if err := row.Scan(&f.ID, &f.StudentID, &f.StudentName, &f.RollNo, &f.ClassID, &f.ClassName, &f.ClassSection,
@@ -94,7 +93,7 @@ func (r *pgFeeRepository) CreateForClass(ctx context.Context, classID int64, tit
 func (r *pgFeeRepository) GetByID(ctx context.Context, id int64) (*models.Fee, error) {
 	f, err := scanFee(r.pool.QueryRow(ctx, feeSelect+` WHERE f.id = $1`, id))
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrFeeNotFound
 		}
 		return nil, fmt.Errorf("get fee: %w", err)
@@ -141,7 +140,7 @@ func (r *pgFeeRepository) ListByStudent(ctx context.Context, studentID int64) ([
 	return collectFees(rows)
 }
 
-func collectFees(rows pgx.Rows) ([]models.Fee, error) {
+func collectFees(rows *sql.Rows) ([]models.Fee, error) {
 	var items []models.Fee
 	for rows.Next() {
 		f, err := scanFee(rows)

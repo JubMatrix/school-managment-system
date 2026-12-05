@@ -2,12 +2,11 @@ package repository
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
+	"github.com/JubMatrix/school-managment-system/backend/internal/database"
 	"time"
-
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/JubMatrix/school-managment-system/backend/internal/models"
 	"github.com/JubMatrix/school-managment-system/backend/internal/utils"
@@ -68,11 +67,11 @@ type StudentRepository interface {
 }
 
 type pgStudentRepository struct {
-	pool *pgxpool.Pool
+	pool *database.DB
 }
 
 // NewStudentRepository returns a PostgreSQL-backed StudentRepository.
-func NewStudentRepository(pool *pgxpool.Pool) StudentRepository {
+func NewStudentRepository(pool *database.DB) StudentRepository {
 	return &pgStudentRepository{pool: pool}
 }
 
@@ -168,7 +167,7 @@ func (r *pgStudentRepository) getOne(ctx context.Context, whereClause string, ar
 		&st.CreatedAt, &st.UpdatedAt,
 	)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrStudentNotFound
 		}
 		return nil, fmt.Errorf("get student: %w", err)
@@ -284,7 +283,7 @@ func (r *pgStudentRepository) Update(ctx context.Context, id int64, input Studen
 		WHERE st.id = $1
 	`, id).Scan(&userID, &currentActive)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrStudentNotFound
 		}
 		return nil, fmt.Errorf("lookup student for update: %w", err)
@@ -339,7 +338,7 @@ func (r *pgStudentRepository) Delete(ctx context.Context, id int64) error {
 
 	var userID int64
 	if err := tx.QueryRow(ctx, `SELECT user_id FROM students WHERE id = $1`, id).Scan(&userID); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
+		if errors.Is(err, sql.ErrNoRows) {
 			return ErrStudentNotFound
 		}
 		return fmt.Errorf("lookup student for delete: %w", err)
@@ -365,7 +364,7 @@ func (r *pgStudentRepository) Delete(ctx context.Context, id int64) error {
 	return nil
 }
 
-func scanStudents(rows pgx.Rows, total int64) ([]models.Student, int64, error) {
+func scanStudents(rows *sql.Rows, total int64) ([]models.Student, int64, error) {
 	var items []models.Student
 	for rows.Next() {
 		var st models.Student
