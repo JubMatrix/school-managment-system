@@ -38,8 +38,22 @@ func main() {
 
 	// Wire dependencies
 	userRepo := repository.NewUserRepository(pool)
+	classRepo := repository.NewClassRepository(pool)
+	teacherRepo := repository.NewTeacherRepository(pool)
+	subjectRepo := repository.NewSubjectRepository(pool)
+	studentRepo := repository.NewStudentRepository(pool)
+
 	authService := services.NewAuthService(userRepo, cfg.JWTSecret, cfg.JWTExpiryHrs)
+	classService := services.NewClassService(classRepo)
+	teacherService := services.NewTeacherService(teacherRepo)
+	subjectService := services.NewSubjectService(subjectRepo)
+	studentService := services.NewStudentService(studentRepo, classRepo)
+
 	authHandler := handlers.NewAuthHandler(authService)
+	classHandler := handlers.NewClassHandler(classService)
+	teacherHandler := handlers.NewTeacherHandler(teacherService)
+	subjectHandler := handlers.NewSubjectHandler(subjectService)
+	studentHandler := handlers.NewStudentHandler(studentService)
 	loginLimiter := middleware.NewRateLimiter(20, time.Minute)
 
 	// Set up Gin router
@@ -74,6 +88,48 @@ func main() {
 				protected.GET("/me", authHandler.Me)
 				protected.PUT("/change-password", authHandler.ChangePassword)
 				protected.POST("/register", middleware.RequireRoles(models.RoleAdmin), authHandler.Register)
+			}
+		}
+
+		api := v1.Group("")
+		api.Use(middleware.AuthMiddleware(cfg.JWTSecret))
+		{
+			classes := api.Group("/classes")
+			{
+				classes.GET("", middleware.RequireRoles(models.RoleAdmin, models.RoleTeacher), classHandler.List)
+				classes.GET("/:id", middleware.RequireRoles(models.RoleAdmin, models.RoleTeacher), classHandler.GetByID)
+				classes.POST("", middleware.RequireRoles(models.RoleAdmin), classHandler.Create)
+				classes.PUT("/:id", middleware.RequireRoles(models.RoleAdmin), classHandler.Update)
+				classes.DELETE("/:id", middleware.RequireRoles(models.RoleAdmin), classHandler.Delete)
+			}
+
+			teachers := api.Group("/teachers")
+			teachers.Use(middleware.RequireRoles(models.RoleAdmin))
+			{
+				teachers.GET("", teacherHandler.List)
+				teachers.GET("/:id", teacherHandler.GetByID)
+				teachers.POST("", teacherHandler.Create)
+				teachers.PUT("/:id", teacherHandler.Update)
+				teachers.DELETE("/:id", teacherHandler.Delete)
+			}
+
+			subjects := api.Group("/subjects")
+			{
+				subjects.GET("", middleware.RequireRoles(models.RoleAdmin, models.RoleTeacher, models.RoleStudent), subjectHandler.List)
+				subjects.GET("/:id", middleware.RequireRoles(models.RoleAdmin, models.RoleTeacher, models.RoleStudent), subjectHandler.GetByID)
+				subjects.POST("", middleware.RequireRoles(models.RoleAdmin), subjectHandler.Create)
+				subjects.PUT("/:id", middleware.RequireRoles(models.RoleAdmin), subjectHandler.Update)
+				subjects.DELETE("/:id", middleware.RequireRoles(models.RoleAdmin), subjectHandler.Delete)
+			}
+
+			students := api.Group("/students")
+			{
+				students.GET("/me", middleware.RequireRoles(models.RoleStudent), studentHandler.GetMe)
+				students.GET("", middleware.RequireRoles(models.RoleAdmin, models.RoleTeacher), studentHandler.List)
+				students.GET("/:id", middleware.RequireRoles(models.RoleAdmin, models.RoleTeacher, models.RoleStudent), studentHandler.GetByID)
+				students.POST("", middleware.RequireRoles(models.RoleAdmin), studentHandler.Create)
+				students.PUT("/:id", middleware.RequireRoles(models.RoleAdmin), studentHandler.Update)
+				students.DELETE("/:id", middleware.RequireRoles(models.RoleAdmin), studentHandler.Delete)
 			}
 		}
 	}
