@@ -1,11 +1,15 @@
--- Demo data for Ashuganj Tap Bidyut Kendra High School (student project, all people are made up).
--- Run after the migrations and seed.sql (the admin user):
---   psql -U postgres -d school_management -f migrations/demo_seed.sql
--- Teachers log in with their email and the password Teacher@123.
--- Students log in with their roll number; the first password is the roll number too (e.g. 090201 / 090201).
--- Running it twice is safe: rows that already exist are skipped.
+-- Demo data for Ashuganj Tap Bidyut Kendra Uchcha Bidyalay (all people here are made up).
+-- The server loads this file once, the first time it starts with an empty database.
+-- To start again with fresh demo data, stop the server and delete backend/data/school.db
+--
+-- Logins
+--   Admin:    admin@school.com / Admin@123456
+--   Teachers: <name>@atpshs.example / Teacher@123 (e.g. shahidul.islam@atpshs.example)
+--   Students: roll number, first password is the roll number too (e.g. 090201 / 090201)
 
-BEGIN;
+-- Admin
+INSERT INTO users (name, email, password_hash, role) VALUES
+  ('System Admin', 'admin@school.com', '$2a$10$M4pArHtGOTXCc/zbcVAVRepIU3qT7wHrdLS0EZ2CeG5XdOnaJSMzq', 'admin');
 
 -- Classes 3 to 10, sections A and B
 INSERT INTO classes (name, section) VALUES
@@ -24,26 +28,22 @@ INSERT INTO classes (name, section) VALUES
   ('Class 9', 'A'),
   ('Class 9', 'B'),
   ('Class 10', 'A'),
-  ('Class 10', 'B')
-ON CONFLICT (name, section) DO NOTHING;
+  ('Class 10', 'B');
 
--- Teachers (users + profiles)
+-- Teachers (login + profile)
 INSERT INTO users (name, email, password_hash, role) VALUES
-  ('Md. Abdul Kader Bhuiyan', 'kader.bhuiyan@atpshs.example', '$2a$10$qkQGX/WUWeVbhvd/zOX6OuYkmMEcB7YJgggItbbHHlm2QjpPpWOfO', 'teacher'),
-  ('Rokeya Sultana', 'rokeya.sultana@atpshs.example', '$2a$10$qkQGX/WUWeVbhvd/zOX6OuYkmMEcB7YJgggItbbHHlm2QjpPpWOfO', 'teacher'),
-  ('Md. Shahidul Islam', 'shahidul.islam@atpshs.example', '$2a$10$qkQGX/WUWeVbhvd/zOX6OuYkmMEcB7YJgggItbbHHlm2QjpPpWOfO', 'teacher'),
-  ('Nasrin Jahan', 'nasrin.jahan@atpshs.example', '$2a$10$qkQGX/WUWeVbhvd/zOX6OuYkmMEcB7YJgggItbbHHlm2QjpPpWOfO', 'teacher'),
-  ('Md. Mizanur Rahman', 'mizanur.rahman@atpshs.example', '$2a$10$qkQGX/WUWeVbhvd/zOX6OuYkmMEcB7YJgggItbbHHlm2QjpPpWOfO', 'teacher'),
-  ('Farzana Akter', 'farzana.akter@atpshs.example', '$2a$10$qkQGX/WUWeVbhvd/zOX6OuYkmMEcB7YJgggItbbHHlm2QjpPpWOfO', 'teacher'),
-  ('Tanvir Ahmed', 'tanvir.ahmed@atpshs.example', '$2a$10$qkQGX/WUWeVbhvd/zOX6OuYkmMEcB7YJgggItbbHHlm2QjpPpWOfO', 'teacher'),
-  ('Sumon Chandra Das', 'sumon.das@atpshs.example', '$2a$10$qkQGX/WUWeVbhvd/zOX6OuYkmMEcB7YJgggItbbHHlm2QjpPpWOfO', 'teacher'),
-  ('Md. Abdur Rahim', 'abdur.rahim@atpshs.example', '$2a$10$qkQGX/WUWeVbhvd/zOX6OuYkmMEcB7YJgggItbbHHlm2QjpPpWOfO', 'teacher'),
-  ('Shirin Akter', 'shirin.akter@atpshs.example', '$2a$10$qkQGX/WUWeVbhvd/zOX6OuYkmMEcB7YJgggItbbHHlm2QjpPpWOfO', 'teacher')
-ON CONFLICT (email) DO NOTHING;
+  ('Md. Abdul Kader Bhuiyan', 'kader.bhuiyan@atpshs.example', '$2a$10$2bwCP4Zu2v8J9cwW7wEfm.TwtdraHdZfDqMsMKAVvDorxIUSCw16a', 'teacher'),
+  ('Rokeya Sultana', 'rokeya.sultana@atpshs.example', '$2a$10$2bwCP4Zu2v8J9cwW7wEfm.TwtdraHdZfDqMsMKAVvDorxIUSCw16a', 'teacher'),
+  ('Md. Shahidul Islam', 'shahidul.islam@atpshs.example', '$2a$10$2bwCP4Zu2v8J9cwW7wEfm.TwtdraHdZfDqMsMKAVvDorxIUSCw16a', 'teacher'),
+  ('Nasrin Jahan', 'nasrin.jahan@atpshs.example', '$2a$10$2bwCP4Zu2v8J9cwW7wEfm.TwtdraHdZfDqMsMKAVvDorxIUSCw16a', 'teacher'),
+  ('Md. Mizanur Rahman', 'mizanur.rahman@atpshs.example', '$2a$10$2bwCP4Zu2v8J9cwW7wEfm.TwtdraHdZfDqMsMKAVvDorxIUSCw16a', 'teacher'),
+  ('Farzana Akter', 'farzana.akter@atpshs.example', '$2a$10$2bwCP4Zu2v8J9cwW7wEfm.TwtdraHdZfDqMsMKAVvDorxIUSCw16a', 'teacher'),
+  ('Tanvir Ahmed', 'tanvir.ahmed@atpshs.example', '$2a$10$2bwCP4Zu2v8J9cwW7wEfm.TwtdraHdZfDqMsMKAVvDorxIUSCw16a', 'teacher'),
+  ('Sumon Chandra Das', 'sumon.das@atpshs.example', '$2a$10$2bwCP4Zu2v8J9cwW7wEfm.TwtdraHdZfDqMsMKAVvDorxIUSCw16a', 'teacher'),
+  ('Md. Abdur Rahim', 'abdur.rahim@atpshs.example', '$2a$10$2bwCP4Zu2v8J9cwW7wEfm.TwtdraHdZfDqMsMKAVvDorxIUSCw16a', 'teacher'),
+  ('Shirin Akter', 'shirin.akter@atpshs.example', '$2a$10$2bwCP4Zu2v8J9cwW7wEfm.TwtdraHdZfDqMsMKAVvDorxIUSCw16a', 'teacher');
 
-INSERT INTO teachers (user_id, phone, qualification, designation)
-SELECT u.id, v.phone, v.qualification, v.designation
-FROM (VALUES
+WITH v(email, phone, qualification, designation) AS (VALUES
   ('kader.bhuiyan@atpshs.example', '01700000101', 'M.A. in English, B.Ed', 'Headmaster'),
   ('rokeya.sultana@atpshs.example', '01700000102', 'M.A. in Bangla, M.Ed', 'Assistant Headmaster'),
   ('shahidul.islam@atpshs.example', '01700000103', 'M.Sc in Mathematics, B.Ed', 'Senior Teacher'),
@@ -54,14 +54,14 @@ FROM (VALUES
   ('sumon.das@atpshs.example', '01700000108', 'M.S.S. in Political Science', 'Assistant Teacher'),
   ('abdur.rahim@atpshs.example', '01700000109', 'Kamil (Hadith), B.Ed', 'Assistant Teacher'),
   ('shirin.akter@atpshs.example', '01700000110', 'B.A. (Hons) in English, B.Ed', 'Assistant Teacher')
-) AS v(email, phone, qualification, designation)
-JOIN users u ON u.email = v.email
-ON CONFLICT (user_id) DO NOTHING;
+)
+INSERT INTO teachers (user_id, phone, qualification, designation)
+SELECT u.id, v.phone, v.qualification, v.designation
+FROM v JOIN users u ON u.email = v.email
+ORDER BY u.id;
 
--- Subjects of every class, each with its teacher (100 marks each)
-INSERT INTO subjects (name, class_id, teacher_id)
-SELECT v.subject, c.id, t.id
-FROM (VALUES
+-- Subjects of every class with their teacher (100 marks each)
+WITH v(class_name, section, ord, subject, teacher_email) AS (VALUES
   ('Class 3', 'A', 1, 'Bangla', 'rokeya.sultana@atpshs.example'),
   ('Class 3', 'A', 2, 'English', 'shirin.akter@atpshs.example'),
   ('Class 3', 'A', 3, 'Mathematics', 'shahidul.islam@atpshs.example'),
@@ -172,101 +172,99 @@ FROM (VALUES
   ('Class 10', 'B', 6, 'Biology', 'farzana.akter@atpshs.example'),
   ('Class 10', 'B', 7, 'ICT', 'tanvir.ahmed@atpshs.example'),
   ('Class 10', 'B', 8, 'Religion & Moral Education', 'abdur.rahim@atpshs.example')
-) AS v(class_name, section, ord, subject, teacher_email)
+)
+INSERT INTO subjects (name, class_id, teacher_id)
+SELECT v.subject, c.id, t.id
+FROM v
 JOIN classes c ON c.name = v.class_name AND c.section = v.section
 JOIN users u ON u.email = v.teacher_email
 JOIN teachers t ON t.user_id = u.id
-WHERE NOT EXISTS (SELECT 1 FROM subjects s WHERE s.class_id = c.id AND s.name = v.subject)
 ORDER BY c.id, v.ord;
 
--- Students (roll = class code + section code + roll in the section, e.g. 090201 = class 9, section B, roll 1)
+-- Students (roll = class code + section code + roll in the section, e.g. 090201 = Class 9, Section B, Roll 1)
 INSERT INTO users (name, email, password_hash, role) VALUES
-  ('Junayed Hossain', '030101@student.atpshs.example', '$2a$10$TqzLIQjQEjPdyWTrgkfgdejzpijeWw738Nz/PreC0HBFw8lkM9VXi', 'student'),
-  ('Lamia Hossain', '030102@student.atpshs.example', '$2a$10$dDEaXLGCzUrD7GNkk8UxC.zphEzLuqbvEL2i9oyav32Vyw8aI.Oiq', 'student'),
-  ('Tahmid Rahman', '030103@student.atpshs.example', '$2a$10$Ouf1Cw21JEhw1x/4796/x.okFSV5ghuJxVjve9dn1olAJAfJCKmpe', 'student'),
-  ('Shuvo Saha', '030104@student.atpshs.example', '$2a$10$HUQDly6f032ivzOn5bohIu.ScIADEsbiP6PeMkXGRzEC4dxutGXpa', 'student'),
-  ('Bushra Jahan', '030105@student.atpshs.example', '$2a$10$Gawta49dYzYGMa4g12Ybk.YoR1hc7ixwxVbYG5HQVdnP9eaEYCvk.', 'student'),
-  ('Riya Saha', '030201@student.atpshs.example', '$2a$10$nm7wIOfGEI6L3JTWSVQjwuF7HCRb9d2UcfvVWpnIpcyvl9wGUyOhS', 'student'),
-  ('Ritu Paul', '030202@student.atpshs.example', '$2a$10$k2sW39WgkVe4/SFJPk2oXecTi1pXm6zZxDJrYQf6s.OeWP.Jap.uK', 'student'),
-  ('Rafi Ahmed', '030203@student.atpshs.example', '$2a$10$IX6kmr6n31VYwk5hCE34ge90moJuT9o6WmbhcSl4u2JdDoMVrFY5i', 'student'),
-  ('Minhaz Uddin', '030204@student.atpshs.example', '$2a$10$p0aAtxVP3TXJh516voNc2Oejl32PsZUvUcvjnvQCPiomaur2iiGge', 'student'),
-  ('Mahi Rahman', '030205@student.atpshs.example', '$2a$10$xasUkLRCEP9dbCYOghzcOuZm805Py/jMzLvdnCRsDtbGFBUtG/pJO', 'student'),
-  ('Mehedi Hasan', '040101@student.atpshs.example', '$2a$10$kS3/N57CdUckGBIJBw.f4O9kVS7XRJhK3LuCio0GwY.hroD7mJ4Ka', 'student'),
-  ('Tamanna Akter', '040102@student.atpshs.example', '$2a$10$XlHsNuiGHWRIeA43w3MQPOkOrmf2VW5mgO2L/gG6flhWgt1rVliCC', 'student'),
-  ('Fariha Khan', '040103@student.atpshs.example', '$2a$10$RpQeMp.cr.LF/WczqP6fx.j6gVdHRHTRP6lGr.pUF/17x38.mrFA2', 'student'),
-  ('Tania Sultana', '040104@student.atpshs.example', '$2a$10$WlmMJodDpcWu9NxP6DtsRefASpiSKmoJWTAQrulGXqF2PfON0pcmO', 'student'),
-  ('Tasin Ahmed', '040105@student.atpshs.example', '$2a$10$zemldO4dn7QhWB7rg7K14OAXgSlUKiwcOW/UoWnoELJANZT0o81Uu', 'student'),
-  ('Saif Ullah', '040201@student.atpshs.example', '$2a$10$yIFTO6HxnWBGvN6WvYslXuPc6pw.Hio7sazOyrbmPcnrNrw6.S7cC', 'student'),
-  ('Kakoli Das', '040202@student.atpshs.example', '$2a$10$Iz1tQW0W2d8tJotdxzCf9OU216iqebIiwbvSFchuuK8DSEHo5vF1G', 'student'),
-  ('Rohan Paul', '040203@student.atpshs.example', '$2a$10$0U2EOeOdQqe74yW6CvmK8eDLzNEfwT3tTh6e3JK4tXiuKhkEFdSfS', 'student'),
-  ('Tanjim Ahmed', '040204@student.atpshs.example', '$2a$10$WJTzKv4mghYixltgktKx/uv9P3hn1/5DUR3Ad2T1tU7mC/MG3tNu6', 'student'),
-  ('Urmi Akter', '040205@student.atpshs.example', '$2a$10$V.fwNDbgzKFHOs.wwZ/qfe3pmJR4DTBrBskyRX1CARd/SLsFDJFuC', 'student'),
-  ('Nabila Chowdhury', '050101@student.atpshs.example', '$2a$10$wzFMK.nVz1t.Dk8B2RGSz.YmvaIkH.z2g6/KGHGhWtGD89dnkJH9S', 'student'),
-  ('Tamim Iqbal Bhuiyan', '050102@student.atpshs.example', '$2a$10$rtzqffTjom.BEzSvFDClFOu/XDGv4AXBuRPRf0aV5jSsJnC0mmbYO', 'student'),
-  ('Mariya Islam', '050103@student.atpshs.example', '$2a$10$LIJRBosTMH23o2fLHViJre.DTmXmb2k1.uxS4GUE0Umm1tIcj/tcq', 'student'),
-  ('Imran Khan', '050104@student.atpshs.example', '$2a$10$fPZa2eYKEtPzBtt16p5B6uBP1EXabom9UKYvM5NkjJRCCKpUKLDru', 'student'),
-  ('Sabbir Ahmed', '050105@student.atpshs.example', '$2a$10$.n52P518NH3TtZR/UKk.oOudLkiM1oCT8OVZJl91sjyz2ZWcNvtD6', 'student'),
-  ('Tahsin Akter', '050201@student.atpshs.example', '$2a$10$PfYl4f5S5xn5HvJTeq5qIuG/wmEs8rIp3lpeCN3wlV8hV4tXswY8O', 'student'),
-  ('Rumana Akter', '050202@student.atpshs.example', '$2a$10$LGphfdZ3PWcKNdEWudgd../unq/SGPNBkvYCYfFnYw9f2LYHRkiNG', 'student'),
-  ('Arif Hossain', '050203@student.atpshs.example', '$2a$10$RbMBYZTjRBYnXBLk3QxFr.OASAhnvNSmcVir.zeHk0AdFruQtTa6m', 'student'),
-  ('Shahriar Nafis', '050204@student.atpshs.example', '$2a$10$M07XTplXEjjI0mh.Cp0m5ezDyQvHAUCa.gD8BEzreGLVWxKxysvMG', 'student'),
-  ('Rayhan Molla', '050205@student.atpshs.example', '$2a$10$hHiURTbb85s9M/JyZOJJZelAiksz8Z3HbKxa6.qcDeR/leKnsrn/S', 'student'),
-  ('Ramisa Rahman', '060101@student.atpshs.example', '$2a$10$N8R2VK7K04SGADahrv.pxux1MToPObczVUda7hXF1obEtSVPg6Hqe', 'student'),
-  ('Sakib Hasan', '060102@student.atpshs.example', '$2a$10$DxdY2ANK6pPfrpdzXODHj.1fSrAkjm1NTVieNLBnS5EpS/NW59bXG', 'student'),
-  ('Nowshin Tabassum', '060103@student.atpshs.example', '$2a$10$O3uEARDk6ZmMx/F7.yaqdefLC4N4m2.XXxt.JGAy45GQ7d4vFfZhC', 'student'),
-  ('Fardin Islam', '060104@student.atpshs.example', '$2a$10$315JEEFHdsIpGKgKOafZ/uXlyu4BS8H0du.NM05L./86OkWxejOVi', 'student'),
-  ('Raisa Islam', '060105@student.atpshs.example', '$2a$10$l/bh3k/eGqEYqQ87NZ.aKuOkU.3HrOViXIzov5/Q2XYAyv5hCsk6m', 'student'),
-  ('Sabrina Hossain', '060201@student.atpshs.example', '$2a$10$tzzsc9C91.zxyx3M8eo4GOaIodfekUVpD9ugzvYMYUTwOkMcFfyXe', 'student'),
-  ('Jannatul Ferdous', '060202@student.atpshs.example', '$2a$10$Jx8BeWq8yLX9WOw4AKYb2.zzuT/8o4T4tZizume.To88LMEKH/wXC', 'student'),
-  ('Tanjila Islam', '060203@student.atpshs.example', '$2a$10$YYX3qxt8cbOu/aLIZ48CC.WjYJ2wKvHRLVoq7.tPP4R5HGyZnldvq', 'student'),
-  ('Labib Hossain', '060204@student.atpshs.example', '$2a$10$Kxt73gfucufktUhKg.IMbO0FB9e3OiBsPrTVhyAdwuV6pWROKbJoW', 'student'),
-  ('Raiyan Kabir', '060205@student.atpshs.example', '$2a$10$SIzdRnC6XB7lkej5XYNs4uVmOospqZK0ACAxagfiXWtvVy7u1CuQe', 'student'),
-  ('Abir Hasan', '070101@student.atpshs.example', '$2a$10$SU.x2tY/4T4PYPfaUuaJZejwY7NJMSAxPFVglhzouR/Ybno8YgUiO', 'student'),
-  ('Asif Mahmud', '070102@student.atpshs.example', '$2a$10$FbImqjjAr0JDhKEysr..dufyIzomqyFf68PrFRO7mNHxAAzdKvxZG', 'student'),
-  ('Orin Das', '070103@student.atpshs.example', '$2a$10$BWWjWNFHQS3brS4k0AyQBuFTxluSugMbkApCoTQ8lhvwVwqtzel/2', 'student'),
-  ('Adiba Islam', '070104@student.atpshs.example', '$2a$10$uc6iRIfAjN0ntQvdYRyipuWfNXlVGTwyfxLrLvTyqzg40deMXxf3W', 'student'),
-  ('Ayon Ghosh', '070105@student.atpshs.example', '$2a$10$Kupnr1eBqQW1ZjDP5nBJeuP/LLf7jQGQ12S7HFsVvWZQPvc7ODN0S', 'student'),
-  ('Sharmin Sultana', '070201@student.atpshs.example', '$2a$10$Ua7OqEvpWVnBX0rh7hF09eVspCFAN/fCqH/GRU1U9KJsuSk1IXJxK', 'student'),
-  ('Joy Sutradhar', '070202@student.atpshs.example', '$2a$10$Z0FeNPvsfUj8ElZQlX.C2upxKrZL0.2i7R.T18byTFzMipfyNR0KC', 'student'),
-  ('Maliha Rahman', '070203@student.atpshs.example', '$2a$10$5cpmS4zEH2xvYbUI5h4Y2.bGd9IMP66.75K7pqNK5bkCBVFtjoj5.', 'student'),
-  ('Nishat Tasnim', '070204@student.atpshs.example', '$2a$10$pODjdz3jJy8EYTCWZIU7bOjwU257h.gwx99NTWhOUZ7H.n0b2yw/a', 'student'),
-  ('Arnob Debnath', '070205@student.atpshs.example', '$2a$10$OZJG7IW7RIiQ/i8mTbZUqODIq7dsGiAu.nE2706bfVy4v3xqFPnlK', 'student'),
-  ('Zubair Hossain', '080101@student.atpshs.example', '$2a$10$xrf57tIGlp4jmMwfIfLz6eqZyTzuNAs7m1TcolhR6HVdYzoixh9VW', 'student'),
-  ('Ashik Rahman', '080102@student.atpshs.example', '$2a$10$AkpL5sSbHYbOmAUZ0QksOe2.vtzv55EbAKKJPZhuI848bUGmQWWz2', 'student'),
-  ('Nusrat Jahan', '080103@student.atpshs.example', '$2a$10$hbh7nHMXiATROOvLZAO7yuwYhU0iozojb7RMtRv3c6RnFEMhRFxQ2', 'student'),
-  ('Sajid Ahmed', '080104@student.atpshs.example', '$2a$10$wAqVxWY29qrCIM6WWvS5bu4QHIZb1AOstSj8.7tgIq.M247DciXeu', 'student'),
-  ('Siam Sarkar', '080105@student.atpshs.example', '$2a$10$RcBHh0bWdjhBvo4gLyM4neqHinkrY3y8eTIvNBa0H7oRomgggXYVG', 'student'),
-  ('Nafis Iqbal', '080201@student.atpshs.example', '$2a$10$S.VGsS/erQsqRnmb9avA7.PHaqKiwPjS4rjQ2RSghNefXH.tizsgy', 'student'),
-  ('Ishrat Jahan', '080202@student.atpshs.example', '$2a$10$.I74EUT7o6LSpveeAKB9yu9zYzt6urJcURPWJcdGn635DDhZGzM.C', 'student'),
-  ('Tasnim Akter', '080203@student.atpshs.example', '$2a$10$SCoeuko2bVrZ5AhQof30VeqA.zcww5xXqbrtAj8WyJ4nS795C3ism', 'student'),
-  ('Kawsar Ahmed', '080204@student.atpshs.example', '$2a$10$yAlwhNq9DM8gj4vjkt1WNOUkbwgUMOh953q7dmzSUe5pyyALqaRtS', 'student'),
-  ('Nayeem Islam', '080205@student.atpshs.example', '$2a$10$O/5AhkS5wTYXr415nO5tpetoUxtnGWwOgwb.fhwSGsUUSkpfs2gCy', 'student'),
-  ('Mahin Chowdhury', '090101@student.atpshs.example', '$2a$10$xabLU5Wj99bHWTQb9MK/4uerWIww5Ov1VbLBIHa4LJuy/lvBitm/i', 'student'),
-  ('Ovi Saha', '090102@student.atpshs.example', '$2a$10$XDJ6cJ9BUvezwZvDZDYbtuwu08PDSCAhA//sbHcsFqW/xcjTBfNg.', 'student'),
-  ('Hridoy Das', '090103@student.atpshs.example', '$2a$10$hnomuH/1eowcridBonHP8.ADD0Nxgzy2TcRSM1jUYpuTYCxSKFRjy', 'student'),
-  ('Samia Haque', '090104@student.atpshs.example', '$2a$10$COeNiTCFqm1KcCnxeSqU6Oh2p340xu9wKe/mv2nnqdxeNEwjLW3g6', 'student'),
-  ('Rifat Mahmud', '090105@student.atpshs.example', '$2a$10$0fIrBstT6Fk5gFJAzWp8t.UV3g2i8gnQHPqJ/g9K9p1syDJM/OBI6', 'student'),
-  ('Nahid Islam', '090201@student.atpshs.example', '$2a$10$/tN3dI1Wu0LQqHULtnp9wOG0usXV5DRdL9fpMD0QrM586RI8mCCZK', 'student'),
-  ('Priya Debnath', '090202@student.atpshs.example', '$2a$10$jxrjmr5bTjl9g6j0I2V61eG2IWjeImxRrQjNPzzwWeuGNGgDWsdPe', 'student'),
-  ('Lubna Akter', '090203@student.atpshs.example', '$2a$10$Zi73Mjv03SIedbMj8fqFAuzae9YoxusXqw3EQT2mX2mL2afnAv/8y', 'student'),
-  ('Rakib Mia', '090204@student.atpshs.example', '$2a$10$GxAc5lImA47FM2.v6Xv5yu.ptMaKFvlz7xvAXbdckrIFSO23vS322', 'student'),
-  ('Fahim Rahman', '090205@student.atpshs.example', '$2a$10$5r0Sq7nvJdIq/GjXwyGwKuOHgYhkCkH6R6JH5xU2nR9amVd9Sed1.', 'student'),
-  ('Fatema Akter', '100101@student.atpshs.example', '$2a$10$srarCnpN2bXZAHv/P5tYp.K6Tth9JVh4aGZhaqO5eBmyMn875Qv1a', 'student'),
-  ('Mim Akter', '100102@student.atpshs.example', '$2a$10$lUV07tv8WUxD4WfsRzO62ucnZ4ltG5s2kxCgZwbrqeEWK1IE8rpK6', 'student'),
-  ('Ayesha Siddika', '100103@student.atpshs.example', '$2a$10$03s9H5faxQcuFIWBdq0G8eGSR18mcc373e7nkafd41JdzveC8KQTC', 'student'),
-  ('Sanjida Akter', '100104@student.atpshs.example', '$2a$10$3Uc22wCcS5DygOjrTx8ypeb.lmvBJwdWcGVdcPGfNxkekkSAqDSF6', 'student'),
-  ('Habiba Sultana', '100105@student.atpshs.example', '$2a$10$JAGtCbFSnHoEistNVJ2fReOsxeivUsjKHa34hZgmFhJNoW/j0ikQ6', 'student'),
-  ('Farhana Yasmin', '100201@student.atpshs.example', '$2a$10$zhVNJUgIdItsvDoeTT4NEejBw.ljOkrWVfWu2Tta2GTxCH4hDDYuG', 'student'),
-  ('Sumaiya Akter', '100202@student.atpshs.example', '$2a$10$4moCxJ1rvmhI6hujfOdCwOZk/JSRylMqQi0r/EfcbRGLddslvL.gy', 'student'),
-  ('Shanta Saha', '100203@student.atpshs.example', '$2a$10$yYLUyaavPHwbjT6rW9nUKuCXuxqzwf7zNCNDxSmctQaTGMdUzO56q', 'student'),
-  ('Anika Tabassum', '100204@student.atpshs.example', '$2a$10$mINbDzg4uytHfF0B6NQHAuRgaClLl9UwSLz6XicvQDX5i8SpjOGOG', 'student'),
-  ('Puja Ghosh', '100205@student.atpshs.example', '$2a$10$.u/Y.O1BG5XbLqu5hYBL2udFX7DTNqdRcuvygtwvZln3zIIP0CX/6', 'student')
-ON CONFLICT (email) DO NOTHING;
+  ('Junayed Hossain', '030101@student.atpshs.example', '$2a$10$aRmLFRZ1.VfU.pggIU/udefF3S5OXVxwaF6/VhDZ3OPsjuA5vx57m', 'student'),
+  ('Lamia Hossain', '030102@student.atpshs.example', '$2a$10$K/tNYUxWs.fgQSFBYQC4J.nU0B8SgvSJi4LbtYb7afhaL2QWsHLzW', 'student'),
+  ('Tahmid Rahman', '030103@student.atpshs.example', '$2a$10$eYBlSclKi2JTZ4ZLKrL2V.oV8uCkx7SwN7aDBKvNjF27KJFRaSw1u', 'student'),
+  ('Shuvo Saha', '030104@student.atpshs.example', '$2a$10$NMwMp.aLVLU7M4uz4FSMU.ZIcfxh5MnHaqFxyg4ZUBIWNniAvMaIi', 'student'),
+  ('Bushra Jahan', '030105@student.atpshs.example', '$2a$10$mD0SLi0jT7tNGspArE0vXuN4QCKRK2mJvBCnzyVarDKh/nijJTxzO', 'student'),
+  ('Riya Saha', '030201@student.atpshs.example', '$2a$10$ndoSs1cf6Pgd8Qk9P.6WBu.IQdjokTdd5E1XFPMFYa9XJzhf1yhPy', 'student'),
+  ('Ritu Paul', '030202@student.atpshs.example', '$2a$10$qZ.9ZyUXyHLpMj/j.B5d6u7nBVr4jJ/kUq3QY/D45mcRd3VbSLZy2', 'student'),
+  ('Rafi Ahmed', '030203@student.atpshs.example', '$2a$10$7MhEh37j6F6G8vLYh4ZtKOGsFogGFpcOev9G6T2IPpRHm4p.DdidS', 'student'),
+  ('Minhaz Uddin', '030204@student.atpshs.example', '$2a$10$fYish1RextSbVTNgo2eZHuGRk.Nl/4HTEzMUV3KBqJIPY0ozQSvqW', 'student'),
+  ('Mahi Rahman', '030205@student.atpshs.example', '$2a$10$Y3U754Hvb9.p5SzumMGjPu4hD5eil4usJw31of5YXumVBGhdggh2y', 'student'),
+  ('Mehedi Hasan', '040101@student.atpshs.example', '$2a$10$OnH3HoBD22GY7sR.gurXQOFWvbcY1Sz1ztuZujFC.SGp2BEEhVa/m', 'student'),
+  ('Tamanna Akter', '040102@student.atpshs.example', '$2a$10$0dh5QX4vSViy1Wcq54rYdeRCyS96i5ctfORPVVnvqUz7u49TzSZgS', 'student'),
+  ('Fariha Khan', '040103@student.atpshs.example', '$2a$10$6WVysQiHc/C0gm8J8Nruw.CkesNIY9IYkfxFVhHAWEUl5RbL1t7Oa', 'student'),
+  ('Tania Sultana', '040104@student.atpshs.example', '$2a$10$NyULLs8DFVZyNrzhfgUYuunfmRhX2eDdlDSL1hQJiokQDlI6tjVUK', 'student'),
+  ('Tasin Ahmed', '040105@student.atpshs.example', '$2a$10$zZdcXsO0H8xTyRY6thg7KuzM5Ef.HYO25y.ZK2Fzs0NESOcJBO51.', 'student'),
+  ('Saif Ullah', '040201@student.atpshs.example', '$2a$10$Z3HajPm6RHvSLjrnnSYvoO7XMWOYHqBelYicefIlR66mKOIxNoNqq', 'student'),
+  ('Kakoli Das', '040202@student.atpshs.example', '$2a$10$pwBBC1AgPo3D67e6bZjMuOyEnf5yLJbnbcp.mH8pNSchMF9li/Y3.', 'student'),
+  ('Rohan Paul', '040203@student.atpshs.example', '$2a$10$VfnbRM8z.OusE6p4YTKlL.Qoj0WcK9dEGO0xk6bz4cs6ji0uGPmDi', 'student'),
+  ('Tanjim Ahmed', '040204@student.atpshs.example', '$2a$10$.pGbH4bzqV3VtBWdhg8GI.GARryCpGQ0ds3ZO2/S1M87XA8p/GU/6', 'student'),
+  ('Urmi Akter', '040205@student.atpshs.example', '$2a$10$KzRrZT6aoln7zBWGThP.K.K34iOmyUiW.DEth4AIPOv7O79g0ror6', 'student'),
+  ('Nabila Chowdhury', '050101@student.atpshs.example', '$2a$10$SiPvAusuv63JhlBl0LVd1uyS3COocjtqjgvOMoHECL33uH98KL79K', 'student'),
+  ('Tamim Iqbal Bhuiyan', '050102@student.atpshs.example', '$2a$10$ZY4aDe0d5fCL3A9Lk9OAReTJWXadH94E7Zy7JOXEmgdFMSq7EkP4q', 'student'),
+  ('Mariya Islam', '050103@student.atpshs.example', '$2a$10$34xfgN9v.xz7VJ/BNqMhueYX.nkLOKKA.ERbf3S7FiWId1kj8O1Ku', 'student'),
+  ('Imran Khan', '050104@student.atpshs.example', '$2a$10$Us7zzpL4LH9/mvvgipo41e/FdWX69FxcFVnwxRfyUDKrLRyRRuH/C', 'student'),
+  ('Sabbir Ahmed', '050105@student.atpshs.example', '$2a$10$cbsPsTCVvtjsGA2fSLtj5.PdHIia.cGnGHIR.ac9wiDsGSVN9fybu', 'student'),
+  ('Tahsin Akter', '050201@student.atpshs.example', '$2a$10$x/AFqS98bOPwUYBI5DMH1e6De6Vtwjpoa.ait2On7iWaXXdm.VMsC', 'student'),
+  ('Rumana Akter', '050202@student.atpshs.example', '$2a$10$DoYrRqQZpxEcRCrZTK9s/u5LnaNPmgpMgiTVML8gTOZ9yojt9NOaK', 'student'),
+  ('Arif Hossain', '050203@student.atpshs.example', '$2a$10$vcbiz6gH263n1zwgv3s0vOtZoJiC8H4/Ea.HyhvZZQTrTTr3wUxu6', 'student'),
+  ('Shahriar Nafis', '050204@student.atpshs.example', '$2a$10$josbXsFoD2.m11XcBkJZne/GPH/EXq/pM.dA0wkYqYkxcsY1hJaam', 'student'),
+  ('Rayhan Molla', '050205@student.atpshs.example', '$2a$10$OYyTpJ4ESiQoELofoZG1GO3rtOBRLY1eiSvSA3gZolSnqqX6R.fHW', 'student'),
+  ('Ramisa Rahman', '060101@student.atpshs.example', '$2a$10$cv72iaksW1Aq007eg/RxreBZ7JND8Rv1SYbAEugJHZ1UO6sGXmHl2', 'student'),
+  ('Sakib Hasan', '060102@student.atpshs.example', '$2a$10$B2R5BrDhU6lEWJdk27bLkO4w2/UuimF8dzqLe/wn3wAlAzAB5X91.', 'student'),
+  ('Nowshin Tabassum', '060103@student.atpshs.example', '$2a$10$QHTHqKcamliY/T7TK.4bVOul3DvElsg4PeF7x4/C1cQtRhw2/F5VO', 'student'),
+  ('Fardin Islam', '060104@student.atpshs.example', '$2a$10$jdNYk8Ov944lYRJkuyZL.e.bS.Ov7QIOTvZq1ThwQpJquEK7af3V2', 'student'),
+  ('Raisa Islam', '060105@student.atpshs.example', '$2a$10$HDUiWxlbaE.ZxAiCfAnYf.I796vxU2HbxTd3hSJ/DSY5qoAUKLm/O', 'student'),
+  ('Sabrina Hossain', '060201@student.atpshs.example', '$2a$10$kmJIQzvdkAqhfEXmp9hRc.sGOgj/g9deXB7TCOakAOrTjojNjLLiu', 'student'),
+  ('Jannatul Ferdous', '060202@student.atpshs.example', '$2a$10$vSijZGA4z3IHBmgZcVmLiOgzGzIhuKn6o9l23QX/UN280sevGacPm', 'student'),
+  ('Tanjila Islam', '060203@student.atpshs.example', '$2a$10$e1v4ACOBsNAbDUo4jSztPu3IGVJH9QBd0c0id6UiQgn0JgX3N/FS.', 'student'),
+  ('Labib Hossain', '060204@student.atpshs.example', '$2a$10$MQ/CbYr3fOQRzyAvdnhj2OqMwVrCVjWcr3CnhJgHSFp3m6EfsVgHG', 'student'),
+  ('Raiyan Kabir', '060205@student.atpshs.example', '$2a$10$l4VzgMQhXl.8BD3ITORw1OYlS4dL9KkdYganRzTXDp7SyxYC85VWe', 'student'),
+  ('Abir Hasan', '070101@student.atpshs.example', '$2a$10$/DwZeeSvgI4GZKVmU4XQgObK6g/bpzUqpJgq4OR3QOyqFymTL3PJC', 'student'),
+  ('Asif Mahmud', '070102@student.atpshs.example', '$2a$10$eRmJXuVrdjbELXiqHsBiA.EI2PjGRmJVTf3vgDB8iDQMbP5h8A9s2', 'student'),
+  ('Orin Das', '070103@student.atpshs.example', '$2a$10$aH/f8s/QuFQ/kzrGId36QO0mxYJQidcpMuQonU5gObd19wleaMZxK', 'student'),
+  ('Adiba Islam', '070104@student.atpshs.example', '$2a$10$aSncY8TlcZQ3hjtS5RPm2ue4tdZdRt7A4lae0P0bnXhiSgH.cm81u', 'student'),
+  ('Ayon Ghosh', '070105@student.atpshs.example', '$2a$10$DJqmIK/iZgOle.VB65Sq6.yWbjrQM1mgorEU.CEuqwMw/osM9EN0i', 'student'),
+  ('Sharmin Sultana', '070201@student.atpshs.example', '$2a$10$hO5qZumHHfc0836CHEPk0.gI8auFpiwFuXZzupn8CoALg/BtCRhBa', 'student'),
+  ('Joy Sutradhar', '070202@student.atpshs.example', '$2a$10$dCowlthvfH3qb3VnHHuOHugdc8.PCAyWQxZxUcRg55uTWu7EZJlEe', 'student'),
+  ('Maliha Rahman', '070203@student.atpshs.example', '$2a$10$i9nll4YcZ0XWPiGAUFntFeAHSPn9bEeLihJ8THEWKfc7qhzEczrUe', 'student'),
+  ('Nishat Tasnim', '070204@student.atpshs.example', '$2a$10$n9StTBBhHhS1nyD1HeJiteOtkdqgXv0iyYa0hVZb2aA0vvkS9LPj.', 'student'),
+  ('Arnob Debnath', '070205@student.atpshs.example', '$2a$10$VLLSaoA/MtKaeMIhf.6/ZucN2xNLST01POwyTMNDdLOW7FhFK/fOm', 'student'),
+  ('Zubair Hossain', '080101@student.atpshs.example', '$2a$10$HIDMoTmE0MUgo82ZcCZjJO4N/xmJBtxhcxjTGdiCJv5Jg7tkie0Pq', 'student'),
+  ('Ashik Rahman', '080102@student.atpshs.example', '$2a$10$kl4J1Rs9B7y3ZW9W/6AOKu8iJNRLOCZf7EPGB8q2qsOxW8IwC1Ouy', 'student'),
+  ('Nusrat Jahan', '080103@student.atpshs.example', '$2a$10$ucmehxNugRNg0DHXla2ZZecNOAgwSde5i1JVwGBTXEGwFO.jDx.NC', 'student'),
+  ('Sajid Ahmed', '080104@student.atpshs.example', '$2a$10$h8VJBQsFxURDkepQUBZPtu8t0mghpMLUtaGYVAyaqeD9qJGiYTYCy', 'student'),
+  ('Siam Sarkar', '080105@student.atpshs.example', '$2a$10$/4PYIZpHfzJugdvgz1xwm.d8EXLIXbm18IEjhWiwjYIYDEPg2OQs.', 'student'),
+  ('Nafis Iqbal', '080201@student.atpshs.example', '$2a$10$sKR1wQZTj0g5tZ0zUPW2Ue.nDlQghrxR/Qbm5o.hb6gVlLNMNWUhG', 'student'),
+  ('Ishrat Jahan', '080202@student.atpshs.example', '$2a$10$W6DH1AENWfAKBzwe2EjwJ.PE1sZYqAJdqb/.CbC5k6J9XuauERFoi', 'student'),
+  ('Tasnim Akter', '080203@student.atpshs.example', '$2a$10$gjbsTLN1YWnqoipBpsoeu.5tXYorIMbROG9zqYgEE6pzggSXcGdve', 'student'),
+  ('Kawsar Ahmed', '080204@student.atpshs.example', '$2a$10$LRfMyH0SOA1kUAd64D.gm.CxgFhtmFZQA7GYgdCINzpmOuBxgUHWC', 'student'),
+  ('Nayeem Islam', '080205@student.atpshs.example', '$2a$10$qPnFzmZrxASdoAlW0lPDGe9ZhHiSBkDNWhJy4/bwRlNP1E9dFgYWa', 'student'),
+  ('Mahin Chowdhury', '090101@student.atpshs.example', '$2a$10$VX1VqaHRAMZCHWdKvWVEpObLLuTrrZD5mCAG6Ygm3jeZhT1V983Em', 'student'),
+  ('Ovi Saha', '090102@student.atpshs.example', '$2a$10$R0bN.5kThrGyZ3vLaKWCl.Fh/6F3TW/yL/idX6Xu1Ygoj7RKboYHW', 'student'),
+  ('Hridoy Das', '090103@student.atpshs.example', '$2a$10$U1HZFuGtn6wZD273v8.wY.aMk6L2ASx9B7DZfZ.c5kF5hZv0p055G', 'student'),
+  ('Samia Haque', '090104@student.atpshs.example', '$2a$10$P77OdZ0wYw8ePXU1dNviB.WOOQxYhYIQcDw8r1/DqZGRv5lGDQf2C', 'student'),
+  ('Rifat Mahmud', '090105@student.atpshs.example', '$2a$10$tdJc9VOZyTZ35/AkEsQLPuSCfPd2V8aAhazpJ1QPu9bzHWqcXUGQe', 'student'),
+  ('Nahid Islam', '090201@student.atpshs.example', '$2a$10$R0E0vi1Bc57tjmzhzozzcOagfjGHF01xspN3X7dSphE0Ru5Zs3dN.', 'student'),
+  ('Priya Debnath', '090202@student.atpshs.example', '$2a$10$r1wgQNJL0JM5HHl0F4aCa.FxjfkGoVdlkxYMOvYLiT3I80vwqYc06', 'student'),
+  ('Lubna Akter', '090203@student.atpshs.example', '$2a$10$B5ELoKbACh1XFeTCYYmxCe9ri1rGUwo0XzS9QYkYTpIehK/Eb0h.W', 'student'),
+  ('Rakib Mia', '090204@student.atpshs.example', '$2a$10$VPFZrqwz1Sl45bZBFqrZq.7bQPfyuXQDmwxrz0zLN2f43uOSJFrQe', 'student'),
+  ('Fahim Rahman', '090205@student.atpshs.example', '$2a$10$iM/uppjeha5qgZYKaXdxXupszwdd9lGigdoZj9hOcXJDhzp8wGery', 'student'),
+  ('Fatema Akter', '100101@student.atpshs.example', '$2a$10$3liGIrGcJ81gEmD6RhjLdO1UPdFLTEk7LyE1fcJ.Ptx.YeAUIdQr6', 'student'),
+  ('Mim Akter', '100102@student.atpshs.example', '$2a$10$6tnc2qwryq2g8t/Gs/12p.5Xvgr26lLz5WF8mj7cLztonwoBtRHem', 'student'),
+  ('Ayesha Siddika', '100103@student.atpshs.example', '$2a$10$Mh8DGw2f4rz6x.mnjfNULOU6LSTQA576zgpjZza75BzVMozRKeOIK', 'student'),
+  ('Sanjida Akter', '100104@student.atpshs.example', '$2a$10$ZMyDiA7ZPSvX5a8kZ6zYquPyku8kU2Q3jsh4zR3RDp1PVjhP8X8..', 'student'),
+  ('Habiba Sultana', '100105@student.atpshs.example', '$2a$10$.gNMXIBF7SRuxu58jISiKOPATRnR.3J4NEosJW4F9Iy8WfBwyhpYu', 'student'),
+  ('Farhana Yasmin', '100201@student.atpshs.example', '$2a$10$f5a9swfwDZLI0IqIH1NjXOxpoJg3SLlBCNuo.jJQNWKzX22mZCwVS', 'student'),
+  ('Sumaiya Akter', '100202@student.atpshs.example', '$2a$10$QBKr5TXWenvPv0MSvQjLz.1CcWLKCfBD1NgVLFnZh7qUYiAtdW0DW', 'student'),
+  ('Shanta Saha', '100203@student.atpshs.example', '$2a$10$861ttf9EYQN.D6QwDn0wqeanWBK0mRUdnTX8JwFXnkeDlhnXQLPQa', 'student'),
+  ('Anika Tabassum', '100204@student.atpshs.example', '$2a$10$80nvS6fALKoQZnBgsu1NTuc0q7LazbpYyMGuFBelHm370s.03bA4y', 'student'),
+  ('Puja Ghosh', '100205@student.atpshs.example', '$2a$10$UHV7H1Snsucjs.PLPihiU.gDuFWE1yrQkiSOlnfqHzu7G6PdgElxq', 'student');
 
-INSERT INTO students (user_id, roll_no, class_id, guardian_name, guardian_phone, date_of_birth, address,
-                      father_name, mother_name, gender, religion, blood_group)
-SELECT u.id, v.roll, c.id, v.father, v.phone, v.dob::date, v.address, v.father, v.mother, v.gender, v.religion, v.blood
-FROM (VALUES
+WITH v(roll, class_name, section, father, mother, phone, dob, address, gender, religion, blood) AS (VALUES
   ('030101', 'Class 3', 'A', 'Md. Aminul Haque', 'Shahana Begum', '01700030101', '2018-06-17', 'House 68, Power Station Colony, Ashuganj, Brahmanbaria', 'Male', 'Islam', 'A+'),
   ('030102', 'Class 3', 'A', 'Md. Alamgir Kabir', 'Shahana Begum', '01700030102', '2018-06-24', 'House 44, Ashuganj Bazar, Ashuganj, Brahmanbaria', 'Female', 'Islam', 'A+'),
   ('030103', 'Class 3', 'A', 'Md. Shamsul Haque', 'Jesmin Ara', '01700030103', '2017-01-14', 'House 28, Sohagpur, Ashuganj, Brahmanbaria', 'Male', 'Islam', 'B+'),
@@ -347,24 +345,24 @@ FROM (VALUES
   ('100203', 'Class 10', 'B', 'Gopal Saha', 'Kakoli Saha', '01700100203', '2011-10-02', 'House 106, Sohagpur, Ashuganj, Brahmanbaria', 'Female', 'Hinduism', 'AB-'),
   ('100204', 'Class 10', 'B', 'Md. Harun Mia', 'Shahana Begum', '01700100204', '2011-04-15', 'House 30, Araishidha, Ashuganj, Brahmanbaria', 'Female', 'Islam', 'O-'),
   ('100205', 'Class 10', 'B', 'Swapan Ghosh', 'Anjali Ghosh', '01700100205', '2011-08-05', 'House 37, Araishidha, Ashuganj, Brahmanbaria', 'Female', 'Hinduism', 'AB+')
-) AS v(roll, class_name, section, father, mother, phone, dob, address, gender, religion, blood)
+)
+INSERT INTO students (user_id, roll_no, class_id, guardian_name, guardian_phone, date_of_birth, address,
+                      father_name, mother_name, gender, religion, blood_group)
+SELECT u.id, v.roll, c.id, v.father, v.phone, v.dob, v.address, v.father, v.mother, v.gender, v.religion, v.blood
+FROM v
 JOIN classes c ON c.name = v.class_name AND c.section = v.section
 JOIN users u ON u.email = v.roll || '@student.atpshs.example'
-ORDER BY v.roll
-ON CONFLICT (user_id) DO NOTHING;
+ORDER BY v.roll;
 
 -- Two exams for every class
+WITH v(name, held) AS (VALUES ('First Term Examination', '2026-04-20'), ('Half-Yearly Examination', '2026-06-22'))
 INSERT INTO exams (name, class_id, exam_date)
-SELECT v.name, c.id, v.held::date
-FROM classes c
-CROSS JOIN (VALUES ('First Term Examination', '2026-04-20'), ('Half-Yearly Examination', '2026-06-22')) AS v(name, held)
-WHERE c.name LIKE 'Class %'
-  AND NOT EXISTS (SELECT 1 FROM exams e WHERE e.class_id = c.id AND e.name = v.name);
+SELECT v.name, c.id, v.held
+FROM classes c CROSS JOIN v
+ORDER BY v.held, c.id;
 
 -- Marks of both exams
-INSERT INTO marks (exam_id, student_id, subject_id, marks_obtained, total_marks)
-SELECT e.id, st.id, sb.id, v.marks, 100
-FROM (VALUES
+WITH v(roll, exam, subject, marks) AS (VALUES
   ('030101', 'First Term Examination', 'Bangla', 67),
   ('030101', 'First Term Examination', 'English', 46),
   ('030101', 'First Term Examination', 'Mathematics', 63),
@@ -1465,16 +1463,16 @@ FROM (VALUES
   ('100205', 'Half-Yearly Examination', 'Biology', 58),
   ('100205', 'Half-Yearly Examination', 'ICT', 55),
   ('100205', 'Half-Yearly Examination', 'Religion & Moral Education', 41)
-) AS v(roll, exam, subject, marks)
+)
+INSERT INTO marks (exam_id, student_id, subject_id, marks_obtained, total_marks)
+SELECT e.id, st.id, sb.id, v.marks, 100
+FROM v
 JOIN students st ON st.roll_no = v.roll
 JOIN exams e ON e.class_id = st.class_id AND e.name = v.exam
-JOIN subjects sb ON sb.class_id = st.class_id AND sb.name = v.subject
-ON CONFLICT (exam_id, student_id, subject_id) DO NOTHING;
+JOIN subjects sb ON sb.class_id = st.class_id AND sb.name = v.subject;
 
 -- Attendance of the last 10 school days (Friday and Saturday are off)
-INSERT INTO attendance (student_id, class_id, date, status, marked_by)
-SELECT st.id, st.class_id, v.day::date, v.status, (SELECT id FROM users WHERE email = 'admin@school.com')
-FROM (VALUES
+WITH v(roll, day, status) AS (VALUES
   ('030101', '2026-11-22', 'present'),
   ('030101', '2026-11-23', 'present'),
   ('030101', '2026-11-24', 'present'),
@@ -2275,15 +2273,13 @@ FROM (VALUES
   ('100205', '2026-12-01', 'present'),
   ('100205', '2026-12-02', 'present'),
   ('100205', '2026-12-03', 'absent')
-) AS v(roll, day, status)
-JOIN students st ON st.roll_no = v.roll
-WHERE EXISTS (SELECT 1 FROM users WHERE email = 'admin@school.com')
-ON CONFLICT (student_id, date) DO NOTHING;
+)
+INSERT INTO attendance (student_id, class_id, date, status, marked_by)
+SELECT st.id, st.class_id, v.day, v.status, (SELECT id FROM users WHERE email = 'admin@school.com')
+FROM v JOIN students st ON st.roll_no = v.roll;
 
 -- Fees: November tuition (mostly paid), annual exam fee and December tuition
-INSERT INTO fees (student_id, title, amount, due_date, status, paid_at)
-SELECT st.id, v.title, v.amount, v.due::date, v.status, CASE WHEN v.status = 'paid' THEN v.due::date - 2 END
-FROM (VALUES
+WITH v(roll, title, amount, due, status) AS (VALUES
   ('030101', 'Tuition Fee - November 2026', 600, '2026-11-10', 'paid'),
   ('030101', 'Annual Examination Fee 2026', 500, '2026-12-01', 'unpaid'),
   ('030101', 'Tuition Fee - December 2026', 600, '2026-12-10', 'paid'),
@@ -2524,40 +2520,29 @@ FROM (VALUES
   ('100205', 'Tuition Fee - November 2026', 1000, '2026-11-10', 'paid'),
   ('100205', 'Annual Examination Fee 2026', 500, '2026-12-01', 'paid'),
   ('100205', 'Tuition Fee - December 2026', 1000, '2026-12-10', 'unpaid')
-) AS v(roll, title, amount, due, status)
-JOIN students st ON st.roll_no = v.roll
-WHERE NOT EXISTS (SELECT 1 FROM fees f WHERE f.student_id = st.id AND f.title = v.title);
+)
+INSERT INTO fees (student_id, title, amount, due_date, status, paid_at)
+SELECT st.id, v.title, v.amount, v.due, v.status,
+       CASE WHEN v.status = 'paid' THEN datetime(v.due, '-2 days', '+5 hours') END
+FROM v JOIN students st ON st.roll_no = v.roll;
 
--- Notices
-INSERT INTO notices (title, body, audience, category, is_important, created_by, created_at, updated_at)
-SELECT v.title, v.body, v.audience, v.category, v.important, u.id, v.posted::timestamptz, v.posted::timestamptz
-FROM (VALUES
-  ('Victory Day: school closed on 16 December', 'The school will stay closed on 16 December for Victory Day. Students are invited to the flag hoisting and the cultural programme at 8:00 am on the school field.', 'all', 'Holiday', false, '2026-12-03 10:00:00+06'),
-  ('Annual Examination 2026 routine published', 'The Annual Examination for classes 3 to 10 starts on 8 December. Collect the routine and admit card from your class teacher. Students with unpaid exam fees must clear them first.', 'all', 'Exam', true, '2026-12-01 10:00:00+06'),
-  ('Admission open for the 2027 session', 'Admission forms for classes 3 to 9 are available at the school office and on this website. The last date to apply is 20 December 2026 and the admission test is on 27 December.', 'all', 'Admission', true, '2026-11-26 10:00:00+06'),
-  ('Annual Sports Day on 10 December', 'Students who want to join must give their names to the physical education teacher by 5 December. Events include 100 m race, long jump, high jump and tug of war.', 'all', 'Event', false, '2026-11-20 10:00:00+06'),
-  ('Teachers'' meeting about the annual exam', 'All teachers are requested to attend a meeting in the headmaster''s room on 6 December at 1:30 pm to finalise the exam duties.', 'teachers', 'General', false, '2026-11-30 10:00:00+06'),
-  ('Half-yearly results published', 'Half-yearly examination results are now available. Students can see their marksheet in the student portal, and anyone can check a result on the home page with the roll number.', 'all', 'Exam', false, '2026-07-05 10:00:00+06'),
-  ('Science fair for classes 6 to 10', 'Projects for the inter-class science fair must be submitted to the science teachers by 15 January 2027. Groups of up to three students are allowed.', 'students', 'Event', false, '2026-11-15 10:00:00+06')
-) AS v(title, body, audience, category, important, posted)
-JOIN users u ON u.email = 'admin@school.com'
-WHERE NOT EXISTS (SELECT 1 FROM notices n WHERE n.title = v.title);
+-- Notices (times are stored in UTC, 04:00 UTC = 10:00 am in Bangladesh)
+INSERT INTO notices (title, body, audience, category, is_important, created_by, created_at, updated_at) VALUES
+  ('Victory Day: school closed on 16 December', 'The school will stay closed on 16 December for Victory Day. Students are invited to the flag hoisting and the cultural programme at 8:00 am on the school field.', 'all', 'Holiday', 0, (SELECT id FROM users WHERE email = 'admin@school.com'), '2026-12-03 04:00:00', '2026-12-03 04:00:00'),
+  ('Annual Examination 2026 routine published', 'The Annual Examination for classes 3 to 10 starts on 8 December. Collect the routine and admit card from your class teacher. Students with unpaid exam fees must clear them first.', 'all', 'Exam', 1, (SELECT id FROM users WHERE email = 'admin@school.com'), '2026-12-01 04:00:00', '2026-12-01 04:00:00'),
+  ('Admission open for the 2027 session', 'Admission forms for classes 3 to 9 are available at the school office and on this website. The last date to apply is 20 December 2026 and the admission test is on 27 December.', 'all', 'Admission', 1, (SELECT id FROM users WHERE email = 'admin@school.com'), '2026-11-26 04:00:00', '2026-11-26 04:00:00'),
+  ('Annual Sports Day on 10 December', 'Students who want to join must give their names to the physical education teacher by 5 December. Events include 100 m race, long jump, high jump and tug of war.', 'all', 'Event', 0, (SELECT id FROM users WHERE email = 'admin@school.com'), '2026-11-20 04:00:00', '2026-11-20 04:00:00'),
+  ('Teachers'' meeting about the annual exam', 'All teachers are requested to attend a meeting in the headmaster''s room on 6 December at 1:30 pm to finalise the exam duties.', 'teachers', 'General', 0, (SELECT id FROM users WHERE email = 'admin@school.com'), '2026-11-30 04:00:00', '2026-11-30 04:00:00'),
+  ('Half-yearly results published', 'Half-yearly examination results are now available. Students can see their marksheet in the student portal, and anyone can check a result on the home page with the roll number.', 'all', 'Exam', 0, (SELECT id FROM users WHERE email = 'admin@school.com'), '2026-07-05 04:00:00', '2026-07-05 04:00:00'),
+  ('Science fair for classes 6 to 10', 'Projects for the inter-class science fair must be submitted to the science teachers by 15 January 2027. Groups of up to three students are allowed.', 'students', 'Event', 0, (SELECT id FROM users WHERE email = 'admin@school.com'), '2026-11-15 04:00:00', '2026-11-15 04:00:00');
 
 -- A few messages in the inbox
-INSERT INTO admission_enquiries (student_name, class_wanted, guardian_name, phone, email, message)
-SELECT * FROM (VALUES
+INSERT INTO admission_enquiries (student_name, class_wanted, guardian_name, phone, email, message) VALUES
   ('Arian Hossain', 'Class 6', 'Md. Selim Hossain', '01812345670', 'selim.h@example.com', 'Is there a bus from Bhairab for students?'),
-  ('Mahira Islam', 'Class 3', 'Shamima Nasrin', '01912345671', NULL, 'Please tell me the admission test syllabus.')
-) AS v(student_name, class_wanted, guardian_name, phone, email, message)
-WHERE NOT EXISTS (SELECT 1 FROM admission_enquiries);
+  ('Mahira Islam', 'Class 3', 'Shamima Nasrin', '01912345671', NULL, 'Please tell me the admission test syllabus.');
 
-INSERT INTO contact_messages (name, email, phone, subject, message)
-SELECT * FROM (VALUES
+INSERT INTO contact_messages (name, email, phone, subject, message) VALUES
   ('Kamrul Hasan', 'kamrul@example.com', '01711223344', 'Old students reunion', 'We are the SSC 2006 batch and want to arrange a reunion on the school field. Whom should we talk to?'),
-  ('Nasima Begum', NULL, '01811223355', 'Transfer certificate', 'My son needs a transfer certificate. What papers do I need to bring?')
-) AS v(name, email, phone, subject, message)
-WHERE NOT EXISTS (SELECT 1 FROM contact_messages);
+  ('Nasima Begum', NULL, '01811223355', 'Transfer certificate', 'My son needs a transfer certificate. What papers do I need to bring?');
 
-UPDATE site_stats SET value = 1248 WHERE key = 'visitors' AND value = 0;
-
-COMMIT;
+UPDATE site_stats SET value = 1248 WHERE key = 'visitors';
