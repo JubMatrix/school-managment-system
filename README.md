@@ -1,121 +1,98 @@
-# School Management System
+# Ashuganj Tap Bidyut Kendra High School, Ashuganj, Brahmanbaria · Student Management System
 
-Website and Student Management System for **Ashuganj Tap Bidyut Kendra High School**
-(আশুগঞ্জ তাপ বিদ্যুৎ কেন্দ্র উচ্চ বিদ্যালয়, Ashuganj, Brahmanbaria, estd. 1972).
-Made for Web Technology Project 250.
+A school website with a built-in **Student Management System**, made for CSE Project 250.
 
-> Student project, not the official school website. Every student, teacher, mark and phone
-> number in the demo data is made up.
+- **Frontend:** HTML, CSS, JavaScript (no framework)
+- **Backend:** Go (standard library `net/http`)
+- **Database:** SQLite (one file, created automatically, nothing to install)
 
-## Tech Stack
+> Student project, not the official school website. All students, parents, teachers, marks,
+> phone numbers and emails are made-up demo data.
 
-- **Backend:** Go, Gin, SQLite (`modernc.org/sqlite`, pure Go, no C compiler needed), JWT + bcrypt
-- **Frontend:** React, Vite, React Router, Axios
+## How to run
 
-## Prerequisites
-
-- Go 1.21+
-- Node.js 18+ and npm
-
-Nothing else. There is no database server to install: the whole database is one file.
-
-## Getting Started
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/JubMatrix/school-managment-system.git
-cd school-managment-system
-```
-
-### 2. The database
-
-The database is the file `backend/data/school.db`. It is made automatically the first time the
-server starts:
-
-- `database/schema.sql` creates the tables (it runs on every start and never touches existing data)
-- `database/seed.sql` loads the admin user and the demo data, only when the database is empty
-
-The demo data has classes 3 to 10 (sections A and B), 10 teachers, 110 subjects, 80 students
-(10 per class), two exams with full marksheets, 10 school days of attendance, fees, notices and a few
-inbox messages.
-
-To start again with fresh demo data, stop the server and delete the `backend/data` folder.
-
-### 3. Environment variables (optional)
-
-```bash
-cp backend/.env.example backend/.env
-```
-
-Everything has a default, so this step can be skipped. Without `JWT_SECRET` a random secret is made
-once and saved in `backend/data/jwt_secret`.
-
-### 4. Check the build (optional)
+You only need **Go 1.24 or newer** ([download](https://go.dev/dl/)).
 
 ```bash
 cd backend
-go vet ./...
-go test ./...
-cd ..
+go run .
 ```
 
-### 5. Build the website and start the server
+Then open **http://localhost:8080** in your browser.
 
-```bash
-cd frontend
-npm install
-npm run build
-cd ../backend
-go run cmd/server/main.go
-```
+The first time it runs, the server creates `backend/data/school.db`, makes the tables from
+`database/schema.sql` and loads the demo data from `database/seed.sql`.
+To start again with fresh demo data, stop the server, delete the `backend/data` folder and run it again.
 
-Open **http://localhost:8080**. The Go server serves the API under `/api/v1` and the built React app
-from `frontend/dist`.
+**Logins** (click **Login** at the top right of the home page):
 
-While working on the frontend, run `npm run dev` in `frontend` instead and open http://localhost:5173.
-Vite sends the `/api` calls to the Go server on port 8080.
-
-## Logins (demo data)
-
-| Who | Login | Password |
+| Who | ID | Password |
 |---|---|---|
-| Admin | `admin@school.com` | `Admin@123456` |
-| Teacher | e.g. `shahidul.islam@atpshs.example` (Mathematics) | `Teacher@123` |
-| Student | roll number, e.g. `090201` (the first zero can be left out) | the roll number, e.g. `090201` |
+| Student | roll number, e.g. `090201` | the same roll number, e.g. `090201` (students can change it after logging in) |
+| Teacher / admin | `admin` | `admin123` |
 
-Students can change their password after logging in (at least 8 characters).
+> **After `git pull`, restart the server** (Ctrl+C, then `go run .` again). Go does not reload new
+> code by itself, so new features such as the student login won't work until you restart it.
+>
+> If an old copy is still running in the background, the new one starts on the next free port
+> (8081, 8082 ...). The terminal shows the address to open. To stop the old copy, restart the
+> computer, or on Windows run `taskkill /F /IM atpshs.exe`.
 
-### Roll number format
+With Docker instead: `docker compose up --build`, then open http://localhost:8080
 
-Class code + section code + roll in the section: `090201` = class 9, section B (02), roll 1.
+> Open the site through the Go server (http://localhost:8080). If you open `index.html` with
+> Live Server or by double-clicking it, the pages load but no data appears, because the data
+> comes from the Go backend.
 
 ## What's on the website
 
-**Home page** (`/`)
-- Notice ticker, hero with the school photo and live numbers (students, teachers, pass rate)
-- About, headmaster's message, Academics (classes 3–10, subjects, grading table)
-- **Check result** by roll number (marksheets of every exam, GPA and class position)
-- Notice board with category filter, teachers, admission steps + enquiry form, contact form
-- Visitor counter in the footer (each browser is counted once a day)
+**Home page** (`index.html`)
+- Hero with the school picture in the background, latest notices and live numbers
+- **About Us**, **Academics** (classes 3–10, subjects, grading system), **Teachers**,
+  **Admission** (steps, dates and an enquiry form), **Notice** board (with category filter) and **Contact** (form)
+- **Check result:** type a roll number (for example `090103`) to see the marksheets of previous exams
+- **Visitor counter** in the footer (each browser is counted once a day)
 
-**Student portal** (`/portal`)
-- Overview: latest GPA, class position, attendance, fees due, own details, GPA progress, notices
-- Marksheets of every exam (printable), attendance by day, fees, notices, change password
+**Student portal** (`login.html` → `student.html`)
+- Every student logs in with their roll number. The first password is the roll number too
+- Shows the student's own details (parents, blood group, date of birth, phone, address)
+- Marksheets of every previous exam with grade, GPA and class position, plus a GPA progress bar
+- Change password (at least 6 characters), print the marksheet
 
-**Student Management System** (`/admin`, admin and teachers)
-- Overview: students, average GPA, pass rate, attendance, fees due, GPA by class, grade
-  distribution, attendance of the last days, blood groups, top students, recent notices
-- Students: filter by class, search by name, roll, email, father's name or blood group; profile with
-  details, marksheets, attendance and fees; add, edit, delete; enter marks (grades update while typing)
-- Exams & results: create exams, ranked class result sheet, enter the marks of a whole class at once
-- Attendance: daily roll call per class and a class report
-- Fees (admin): add a fee for one student or a whole class, mark paid / unpaid
-- Notices, Inbox (admission enquiries and contact messages), Classes, subjects and teachers
+**Student Management System for teachers** (`login.html` → `dashboard.html`)
+- Overview: number of students, average GPA, pass rate, GPA chart per class, grade distribution and blood groups
+- Students: filter by class and section, search by name, roll, parent name or blood group
+- Student profile: father's and mother's name, blood group, date of birth, phone, address,
+  and the marksheet, grade, GPA and class position of each previous exam
+- Add, edit and delete students, edit marks (grades update while you type), print a marksheet
+- Post and delete notices, and read admission enquiries and contact messages sent from the home page
 
-Teachers only see the classes they teach and can only enter marks for their own subjects.
+## Demo data
 
-## Grading (Bangladesh system)
+- **80 students:** 10 in every class from 3 to 10 (5 in section 01, 5 in section 02)
+- Each student has a name, class, roll, father's name, mother's name, blood group, date of birth, religion, phone and address
+- **Two previous exams** with full marksheets: First Term Examination (April 2026) and Half-Yearly Examination (June 2026)
+- 8 teachers and 6 notices
+
+### Roll number format
+
+The roll number is **class code + section code + roll in the section**:
+
+| Roll number | Class | Section | Roll |
+|---|---|---|---|
+| `030104` | 03 | 01 | 04 |
+| `090203` | 09 | 02 | 03 |
+| `100105` | 10 | 01 | 05 |
+
+### Subjects (100 marks each)
+
+| Classes | Subjects |
+|---|---|
+| 3 – 5 | Bangla, English, Mathematics, Science, Bangladesh & Global Studies, Religion & Moral Education |
+| 6 – 8 | the same as above, plus ICT |
+| 9 – 10 | Bangla, English, Mathematics, Physics, Chemistry, Biology, ICT, Religion & Moral Education |
+
+### Grading (Bangladesh system)
 
 | Marks | 80–100 | 70–79 | 60–69 | 50–59 | 40–49 | 33–39 | 0–32 |
 |---|---|---|---|---|---|---|---|
@@ -125,95 +102,76 @@ Teachers only see the classes they teach and can only enter marks for their own 
 GPA is the average of the subject points. One F in any subject makes the GPA 0.00.
 Class position is ranked by GPA, then by total marks.
 
-## Environment Variables
+## Pictures
 
-| Variable | Description | Default |
-|---|---|---|
-| `APP_PORT` | Server port | `8080` |
-| `DATABASE_PATH` | SQLite database file | `data/school.db` |
-| `SQL_DIR` | Folder with `schema.sql` and `seed.sql` | `../database` |
-| `JWT_SECRET` | Secret key for signing JWTs | random, saved in `data/jwt_secret` |
-| `JWT_EXPIRY_HOURS` | Token lifetime in hours | `24` |
-| `CORS_ORIGINS` | Comma separated origins allowed to call the API | `http://localhost:5173` |
-| `STATIC_DIR` | Folder of the built React app | `../frontend/dist` |
+- `frontend/images/school.png`: the school photo behind the home page, the About section and the login page
+- `frontend/images/logo.png`: the school logo in the header and footer
+- `frontend/images/favicon.png`: the small logo in the browser tab
 
-## Roles
+To change a picture, replace the file and keep the same name.
 
-| Role | Permissions |
+## Folders
+
+```
+frontend/               the website
+  index.html            home page
+  login.html            login page (student tab and teacher tab)
+  student.html          student portal
+  dashboard.html        Student Management System
+  css/style.css         colours, fonts and layout for all pages
+  css/dashboard.css     extra styles for the dashboard
+  css/student.css       extra styles for the student portal
+  js/common.js          shared code: API calls, grades, marksheet, popups
+  js/home.js            home page
+  js/dashboard.js       management system
+  js/student.js         student portal
+  images/               school logo and photo
+backend/                the Go server
+  main.go               starts the server and lists every route
+  database.go           opens SQLite and runs the .sql files
+  results.go            grades, GPA, pass/fail and class position
+  handlers.go           all the API handlers
+  auth.go               admin login (hashed password + session cookie)
+  student_auth.go       student login, student portal data, change password
+  helpers.go            JSON helpers, .env reader, grade table
+database/
+  schema.sql            all the tables
+  seed.sql              demo data: 80 students, marks, teachers, notices
+```
+
+## Database tables
+
+| Table | What it stores |
 |---|---|
-| Admin | Full access: users, classes, subjects, students, teachers, exams, marks, fees, notices, inbox |
-| Teacher | Own classes and students, attendance, marks of own subjects, post notices |
-| Student | Own profile, results, attendance, fees and notices (read-only), change password |
+| `students` | roll, name, class, section, class roll, gender, date of birth, religion, father, mother, blood group, phone, address, password hash |
+| `exams` | exam name and when it was held |
+| `marks` | marks of one student in one subject of one exam |
+| `teachers` | name, designation, subject, qualification |
+| `notices` | title, details, category, date, important or not |
+| `admissions` | admission enquiries from the home page |
+| `messages` | contact form messages |
+| `sessions` | logged-in admins |
+| `student_sessions` | logged-in students |
+| `settings` | visitor count and the admin password hash |
 
 ## API
 
-All routes start with `/api/v1`. Responses are `{ "data": ..., "message": "..." }` or `{ "error": "..." }`.
-
 | Method | URL | Who |
 |---|---|---|
-| GET | `/health` | anyone |
-| GET | `/public/overview`, `/public/teachers`, `/public/notices?category=` | anyone |
-| GET | `/public/results/:roll` | anyone (marks only, no private details) |
-| POST | `/public/visit`, `/public/admissions`, `/public/messages` | anyone |
-| POST | `/auth/login` (email), `/auth/student-login` (roll number) | anyone |
-| GET / PUT | `/auth/me`, `/auth/change-password` | logged in |
-| GET | `/dashboard` | logged in (shape depends on the role) |
-| CRUD | `/classes`, `/subjects`, `/teachers`, `/students` | admin (teachers read their own) |
-| GET | `/students/me` | student |
-| POST / GET | `/attendance/mark`, `/attendance`, `/attendance/me`, `/attendance/reports/...` | admin, teacher, student (own) |
-| GET / POST / PUT / DELETE | `/exams`, `/exams/:id` | admin (everyone can list) |
-| PUT | `/exams/:id/marks` | admin, teacher (own subjects) |
-| GET | `/exams/:id/results` | admin, teacher (class result sheet) |
-| GET | `/results/me`, `/results/student/:studentId` | student (own), admin, teacher |
-| GET / POST / PUT / PATCH / DELETE | `/fees`, `/fees/class`, `/fees/:id`, `/fees/:id/status`, `/fees/student/:id` | admin |
-| GET | `/fees/me` | student |
-| GET / POST / PUT / DELETE | `/notices`, `/notices/:id` | everyone reads, admin and teachers post |
-| GET / DELETE | `/inbox/admissions`, `/inbox/messages` | admin |
+| GET | `/api/overview` | anyone |
+| POST | `/api/visitors` | anyone (counts the visit, returns the total) |
+| GET | `/api/teachers`, `/api/notices` | anyone |
+| GET | `/api/results/{roll}` | anyone (marks only, no private details) |
+| POST | `/api/admissions`, `/api/messages` | anyone |
+| POST | `/api/login`, `/api/logout` · GET `/api/me` | anyone |
+| POST | `/api/student/login`, `/api/student/logout` | anyone |
+| GET | `/api/student/me` | logged-in student (only their own data) |
+| POST | `/api/student/password` | logged-in student |
+| GET | `/api/dashboard`, `/api/exams`, `/api/inbox` | admin |
+| GET / POST | `/api/students?class=&section=&q=` | admin |
+| GET / PUT / DELETE | `/api/students/{roll}` | admin |
+| PUT | `/api/students/{roll}/marks` | admin |
+| POST / DELETE | `/api/notices`, `/api/notices/{id}` | admin |
 
-## Tests
-
-```bash
-cd backend
-go test ./...
-```
-
-## Project Structure
-
-```
-school-managment-system/
-├── PLAN.md
-├── README.md
-├── database/
-│   ├── schema.sql                all tables
-│   └── seed.sql                  admin + demo data for classes 3 to 10
-├── backend/
-│   ├── cmd/server/main.go        routes and wiring
-│   ├── internal/
-│   │   ├── config/               .env loader
-│   │   ├── database/             opens SQLite, runs schema.sql and seed.sql
-│   │   ├── handlers/             HTTP handlers (+ serving the React build)
-│   │   ├── middleware/           JWT, roles, rate limit, body limit
-│   │   ├── models/
-│   │   ├── repository/           SQL
-│   │   ├── services/             business logic (grading, GPA, positions, fees…)
-│   │   └── utils/
-│   ├── data/                     school.db (made on the first run, not in git)
-│   ├── .env.example
-│   └── go.mod
-└── frontend/
-    ├── public/images/            logo.png, school.png, favicon.png
-    └── src/
-        ├── pages/Home.jsx        home page
-        ├── pages/Login.jsx       student / teacher login
-        ├── pages/Portal.jsx      student portal
-        ├── pages/admin/          Student Management System
-        ├── components/           marksheet, modal, charts, icons
-        └── styles/               base.css, site.css (home + login), app.css (portal + dashboard)
-```
-
-To change the pictures, replace `frontend/public/images/logo.png` or `school.png` (keep the names)
-and build again.
-
-## License
-
-This project is for educational purposes (Web Technology Project 250).
+**Passwords** are never saved as plain text: the server saves a salted PBKDF2-SHA256 hash.
+After login the browser gets a random session token in a cookie (8 hours).

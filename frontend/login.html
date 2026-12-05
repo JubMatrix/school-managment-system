@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in · Ashuganj Tap Bidyut Kendra High School</title>
+  <link rel="icon" href="images/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="login-page">
+  <section class="login-art">
+    <a class="brand" href="index.html">
+      <img src="images/logo.png" alt="Ashuganj Tap Bidyut Kendra High School logo">
+      <span><strong>Ashuganj Tap Bidyut Kendra High School</strong><small>Ashuganj · Est. 1972</small></span>
+    </a>
+    <div>
+      <h1 id="artTitle">Your marks, your <em>progress</em></h1>
+      <p id="artText">Students can see their profile and the marksheets of every exam. Teachers manage all students from Class 3 to Class 10.</p>
+    </div>
+    <div class="login-points">
+      <span>Student portal</span><span>Marksheets &amp; GPA</span><span>Student management</span>
+    </div>
+  </section>
+
+  <section class="login-side">
+    <div style="width:min(420px,100%)">
+      <a class="back-link" href="index.html">← Back to the website</a>
+      <div class="card login-card">
+        <div class="tabs login-tabs" role="tablist">
+          <button class="tab active" type="button" data-role="student" role="tab">Student</button>
+          <button class="tab" type="button" data-role="admin" role="tab">Teacher / Admin</button>
+        </div>
+
+        <!-- student login -->
+        <form id="studentForm">
+          <h2>Student login</h2>
+          <p>Use your roll number to see your results.</p>
+          <div class="field"><label for="roll">Roll number</label>
+            <input id="roll" inputmode="numeric" maxlength="6" placeholder="e.g. 090201" autocomplete="username" required>
+          </div>
+          <div class="field"><label for="spassword">Password</label>
+            <input id="spassword" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="btn btn-gold" type="submit">Log in</button>
+          <p class="form-status" role="alert"></p>
+          <div class="demo-login">First time? Your password is your roll number. For example, roll <code>090201</code> and password <code>090201</code>.</div>
+        </form>
+
+        <!-- teacher / admin login -->
+        <form id="adminForm" hidden>
+          <h2>Teacher login</h2>
+          <p>Manage students, marks and notices.</p>
+          <div class="field"><label for="username">Username</label><input id="username" autocomplete="username" required></div>
+          <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+          <button class="btn btn-navy" type="submit">Log in</button>
+          <p class="form-status" role="alert"></p>
+          <div class="demo-login">Demo login: username <code>admin</code>, password <code>admin123</code></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+  // already logged in? go straight to the right page
+  api("/student/me").then(() => location.replace("student.html")).catch(() => {});
+  api("/me").then(() => location.replace("dashboard.html")).catch(() => {});
+
+  // explain the common problems in plain words
+  function loginError(err) {
+    if (err.status === 404) return "An old copy of the server is still running at this address. Look at the terminal where you ran \"go run .\": it shows the address to open (for example http://localhost:8081). Or restart your computer and run \"go run .\" again.";
+    if (!err.status || err.status === 405) return "Can't reach the Go server. Start it with \"go run .\" in the backend folder and open http://localhost:8080";
+    return err.message;
+  }
+
+  const forms = { student: document.getElementById("studentForm"), admin: document.getElementById("adminForm") };
+  function showTab(role) {
+    document.querySelectorAll(".login-tabs .tab").forEach((t) => t.classList.toggle("active", t.dataset.role === role));
+    forms.student.hidden = role !== "student";
+    forms.admin.hidden = role !== "admin";
+    forms[role].querySelector("input").focus();
+  }
+  document.querySelectorAll(".login-tabs .tab").forEach((t) => t.addEventListener("click", () => showTab(t.dataset.role)));
+  if (new URLSearchParams(location.search).get("as") === "admin") showTab("admin");
+
+  forms.student.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await api("/student/login", { method: "POST", body: {
+        roll: document.getElementById("roll").value.trim(),
+        password: document.getElementById("spassword").value,
+      }});
+      location.href = "student.html";
+    } catch (err) {
+      setStatus(forms.student.querySelector(".form-status"), loginError(err), false);
+    }
+  });
+
+  forms.admin.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await api("/login", { method: "POST", body: {
+        username: document.getElementById("username").value.trim(),
+        password: document.getElementById("password").value,
+      }});
+      location.href = "dashboard.html";
+    } catch (err) {
+      setStatus(forms.admin.querySelector(".form-status"), loginError(err), false);
+    }
+  });
+</script>
+</body>
+</html>

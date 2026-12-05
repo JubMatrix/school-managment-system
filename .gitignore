@@ -1,39 +1,6 @@
-# Environment variables
 .env
-
-# Go binaries
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
-/backend/tmp/
-
-# Go test binary
-*.test
-
-# Go coverage
-*.out
-*.prof
-
-# Dependency directories
-vendor/
-
-# Node / Frontend
-node_modules/
-frontend/dist/
-frontend/build/
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# SQLite database (made on the first run)
+backend/server
+backend/server.exe
 backend/data/
+.vscode/
+.DS_Store
