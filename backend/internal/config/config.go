@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 
 	"github.com/joho/godotenv"
 )
@@ -18,6 +19,8 @@ type Config struct {
 	DBName       string
 	JWTSecret    string
 	JWTExpiryHrs int
+	CORSOrigins  []string
+	StaticDir    string
 }
 
 // Load reads configuration from .env file and environment variables.
@@ -39,6 +42,8 @@ func Load() (*Config, error) {
 		DBName:       getEnv("DB_NAME", "school_management"),
 		JWTSecret:    getEnv("JWT_SECRET", ""),
 		JWTExpiryHrs: jwtExpiry,
+		CORSOrigins:  splitList(getEnv("CORS_ORIGINS", "http://localhost:5173")),
+		StaticDir:    getEnv("STATIC_DIR", "../frontend/dist"),
 	}
 
 	if cfg.DBPassword == "" {
@@ -64,4 +69,14 @@ func getEnv(key, fallback string) string {
 		return val
 	}
 	return fallback
+}
+
+func splitList(raw string) []string {
+	var out []string
+	for _, part := range strings.Split(raw, ",") {
+		if p := strings.TrimSpace(part); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
 }

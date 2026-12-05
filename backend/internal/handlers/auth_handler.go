@@ -137,3 +137,37 @@ func getContextUserID(c *gin.Context) (int64, bool) {
 	userID, ok := val.(int64)
 	return userID, ok
 }
+
+// StudentAuthHandler handles the roll number login for students.
+type StudentAuthHandler struct {
+	service *services.StudentAuthService
+}
+
+// NewStudentAuthHandler creates a new StudentAuthHandler.
+func NewStudentAuthHandler(service *services.StudentAuthService) *StudentAuthHandler {
+	return &StudentAuthHandler{service: service}
+}
+
+// Login handles POST /api/v1/auth/student-login.
+func (h *StudentAuthHandler) Login(c *gin.Context) {
+	var req models.StudentLoginRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		utils.Error(c, http.StatusBadRequest, "invalid request payload")
+		return
+	}
+
+	resp, err := h.service.Login(c.Request.Context(), req)
+	if err != nil {
+		switch {
+		case errors.Is(err, services.ErrInvalidRollLogin):
+			utils.Error(c, http.StatusUnauthorized, err.Error())
+		case errors.Is(err, services.ErrAccountDisabled):
+			utils.Error(c, http.StatusForbidden, err.Error())
+		default:
+			utils.Error(c, http.StatusInternalServerError, "failed to process login")
+		}
+		return
+	}
+
+	utils.Success(c, http.StatusOK, resp, "Login successful")
+}

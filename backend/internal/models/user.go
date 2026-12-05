@@ -45,3 +45,9 @@ type LoginResponse struct {
 	Token string `json:"token"`
 	User  *User  `json:"user"`
 }
+
+// StudentLoginRequest lets a student log in with their roll number instead of an email.
+type StudentLoginRequest struct {
+	RollNo   string `json:"roll_no" binding:"required,max=50"`
+	Password string `json:"password" binding:"required,max=72"`
+}
