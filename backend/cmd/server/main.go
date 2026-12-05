@@ -42,18 +42,21 @@ func main() {
 	teacherRepo := repository.NewTeacherRepository(pool)
 	subjectRepo := repository.NewSubjectRepository(pool)
 	studentRepo := repository.NewStudentRepository(pool)
+	attendanceRepo := repository.NewAttendanceRepository(pool)
 
 	authService := services.NewAuthService(userRepo, cfg.JWTSecret, cfg.JWTExpiryHrs)
 	classService := services.NewClassService(classRepo)
 	teacherService := services.NewTeacherService(teacherRepo)
 	subjectService := services.NewSubjectService(subjectRepo)
 	studentService := services.NewStudentService(studentRepo, classRepo)
+	attendanceService := services.NewAttendanceService(attendanceRepo, classRepo, studentRepo)
 
 	authHandler := handlers.NewAuthHandler(authService)
 	classHandler := handlers.NewClassHandler(classService)
 	teacherHandler := handlers.NewTeacherHandler(teacherService)
 	subjectHandler := handlers.NewSubjectHandler(subjectService)
 	studentHandler := handlers.NewStudentHandler(studentService)
+	attendanceHandler := handlers.NewAttendanceHandler(attendanceService)
 	loginLimiter := middleware.NewRateLimiter(20, time.Minute)
 
 	// Set up Gin router
@@ -130,6 +133,15 @@ func main() {
 				students.POST("", middleware.RequireRoles(models.RoleAdmin), studentHandler.Create)
 				students.PUT("/:id", middleware.RequireRoles(models.RoleAdmin), studentHandler.Update)
 				students.DELETE("/:id", middleware.RequireRoles(models.RoleAdmin), studentHandler.Delete)
+			}
+
+			attendance := api.Group("/attendance")
+			{
+				attendance.POST("/mark", middleware.RequireRoles(models.RoleAdmin, models.RoleTeacher), attendanceHandler.MarkBulk)
+				attendance.GET("", middleware.RequireRoles(models.RoleAdmin, models.RoleTeacher, models.RoleStudent), attendanceHandler.List)
+				attendance.GET("/me", middleware.RequireRoles(models.RoleStudent), attendanceHandler.MyReport)
+				attendance.GET("/reports/student/:studentId", middleware.RequireRoles(models.RoleAdmin, models.RoleTeacher, models.RoleStudent), attendanceHandler.StudentReport)
+				attendance.GET("/reports/class/:classId", middleware.RequireRoles(models.RoleAdmin, models.RoleTeacher), attendanceHandler.ClassReport)
 			}
 		}
 	}
