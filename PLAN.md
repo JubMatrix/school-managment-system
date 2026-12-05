@@ -132,9 +132,9 @@ Flow: **handler -> service -> repository -> database**. Handlers never contain S
 
 Complete each phase fully (code + manual test) before moving to the next.
 
-- [ ] **Phase 0: Repo setup**: folders, `git init`, `.gitignore` (include `.env`, `node_modules`), `.env.example`, README stub
-- [ ] **Phase 1: Backend skeleton**: `go mod init`, config loader, pgx connection pool, Gin server, `GET /api/v1/health`, graceful shutdown, CORS for the frontend
-- [ ] **Phase 2: Migrations**: all tables from section 4, up and down files, a seed script with one admin user
+- [x] **Phase 0: Repo setup**: folders, `git init`, `.gitignore` (include `.env`, `node_modules`), `.env.example`, README stub
+- [x] **Phase 1: Backend skeleton**: `go mod init`, config loader, pgx connection pool, Gin server, `GET /api/v1/health`, graceful shutdown, CORS for the frontend
+- [x] **Phase 2: Migrations**: all tables from section 4, up and down files, a seed script with one admin user
 - [ ] **Phase 3: Auth**: login, JWT middleware, role middleware, `/me`, change password
 - [ ] **Phase 4: Classes, Subjects, Teachers, Students**: full CRUD with validation, pagination and search
 - [ ] **Phase 5: Attendance**: mark (bulk per class per date), view, per-student and per-class reports
