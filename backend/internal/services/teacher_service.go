@@ -39,6 +39,7 @@ func (s *TeacherService) Create(ctx context.Context, req models.CreateTeacherReq
 		hash,
 		strings.TrimSpace(req.Phone),
 		strings.TrimSpace(req.Qualification),
+		strings.TrimSpace(req.Designation),
 	)
 }
 
@@ -69,6 +70,7 @@ func (s *TeacherService) Update(ctx context.Context, id int64, req models.Update
 		req.IsActive,
 		strings.TrimSpace(req.Phone),
 		strings.TrimSpace(req.Qualification),
+		strings.TrimSpace(req.Designation),
 	)
 }
 

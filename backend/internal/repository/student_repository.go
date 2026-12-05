@@ -28,6 +28,11 @@ type StudentCreateInput struct {
 	ClassID       int64
 	GuardianName  string
 	GuardianPhone string
+	FatherName    string
+	MotherName    string
+	Gender        string
+	Religion      string
+	BloodGroup    string
 	DateOfBirth   *time.Time
 	Address       string
 }
@@ -41,6 +46,11 @@ type StudentUpdateInput struct {
 	ClassID       int64
 	GuardianName  string
 	GuardianPhone string
+	FatherName    string
+	MotherName    string
+	Gender        string
+	Religion      string
+	BloodGroup    string
 	DateOfBirth   *time.Time
 	Address       string
 }
@@ -54,6 +64,7 @@ type StudentRepository interface {
 	ListByTeacherUserID(ctx context.Context, teacherUserID int64, p utils.Pagination, classID int64) ([]models.Student, int64, error)
 	Update(ctx context.Context, id int64, input StudentUpdateInput) (*models.Student, error)
 	Delete(ctx context.Context, id int64) error
+	ListByRollNo(ctx context.Context, rollNo string) ([]models.Student, error)
 }
 
 type pgStudentRepository struct {
@@ -86,8 +97,9 @@ func (r *pgStudentRepository) Create(ctx context.Context, input StudentCreateInp
 	}
 
 	const insertStudent = `
-		INSERT INTO students (user_id, roll_no, class_id, guardian_name, guardian_phone, date_of_birth, address)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)
+		INSERT INTO students (user_id, roll_no, class_id, guardian_name, guardian_phone, date_of_birth, address,
+		                      father_name, mother_name, gender, religion, blood_group)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NULLIF($10, ''), $11, NULLIF($12, ''))
 		RETURNING id
 	`
 	var studentID int64
@@ -101,6 +113,11 @@ func (r *pgStudentRepository) Create(ctx context.Context, input StudentCreateInp
 		input.GuardianPhone,
 		input.DateOfBirth,
 		input.Address,
+		input.FatherName,
+		input.MotherName,
+		input.Gender,
+		input.Religion,
+		input.BloodGroup,
 	).Scan(&studentID); err != nil {
 		code, _ := pgErrorCode(err)
 		switch code {
@@ -131,6 +148,8 @@ func (r *pgStudentRepository) getOne(ctx context.Context, whereClause string, ar
 		SELECT st.id, st.user_id, u.name, u.email, u.is_active,
 		       st.roll_no, st.class_id, c.name, c.section,
 		       COALESCE(st.guardian_name, ''), COALESCE(st.guardian_phone, ''),
+		       COALESCE(st.father_name, ''), COALESCE(st.mother_name, ''), COALESCE(st.gender, ''),
+		       COALESCE(st.religion, ''), COALESCE(st.blood_group, ''),
 		       st.date_of_birth, COALESCE(st.address, ''),
 		       st.created_at, st.updated_at
 		FROM students st
@@ -144,6 +163,7 @@ func (r *pgStudentRepository) getOne(ctx context.Context, whereClause string, ar
 		&st.ID, &st.UserID, &st.Name, &st.Email, &st.IsActive,
 		&st.RollNo, &st.ClassID, &st.ClassName, &st.ClassSection,
 		&st.GuardianName, &st.GuardianPhone,
+		&st.FatherName, &st.MotherName, &st.Gender, &st.Religion, &st.BloodGroup,
 		&dob, &st.Address,
 		&st.CreatedAt, &st.UpdatedAt,
 	)
@@ -169,7 +189,7 @@ func (r *pgStudentRepository) List(ctx context.Context, p utils.Pagination, clas
 		INNER JOIN users u ON u.id = st.user_id
 		INNER JOIN classes c ON c.id = st.class_id
 		WHERE ($1 = 0 OR st.class_id = $1)
-		  AND ($2 = '' OR u.name ILIKE $3 OR u.email ILIKE $3 OR st.roll_no ILIKE $3)
+		  AND ($2 = '' OR u.name ILIKE $3 OR u.email ILIKE $3 OR st.roll_no ILIKE $3 OR st.father_name ILIKE $3 OR st.blood_group ILIKE $3)
 	`
 	var total int64
 	if err := r.pool.QueryRow(ctx, countQuery, classID, p.Search, searchPattern).Scan(&total); err != nil {
@@ -180,13 +200,15 @@ func (r *pgStudentRepository) List(ctx context.Context, p utils.Pagination, clas
 		SELECT st.id, st.user_id, u.name, u.email, u.is_active,
 		       st.roll_no, st.class_id, c.name, c.section,
 		       COALESCE(st.guardian_name, ''), COALESCE(st.guardian_phone, ''),
+		       COALESCE(st.father_name, ''), COALESCE(st.mother_name, ''), COALESCE(st.gender, ''),
+		       COALESCE(st.religion, ''), COALESCE(st.blood_group, ''),
 		       st.date_of_birth, COALESCE(st.address, ''),
 		       st.created_at, st.updated_at
 		FROM students st
 		INNER JOIN users u ON u.id = st.user_id
 		INNER JOIN classes c ON c.id = st.class_id
 		WHERE ($1 = 0 OR st.class_id = $1)
-		  AND ($2 = '' OR u.name ILIKE $3 OR u.email ILIKE $3 OR st.roll_no ILIKE $3)
+		  AND ($2 = '' OR u.name ILIKE $3 OR u.email ILIKE $3 OR st.roll_no ILIKE $3 OR st.father_name ILIKE $3 OR st.blood_group ILIKE $3)
 		ORDER BY st.class_id ASC, st.roll_no ASC
 		LIMIT $4 OFFSET $5
 	`
@@ -211,7 +233,7 @@ func (r *pgStudentRepository) ListByTeacherUserID(ctx context.Context, teacherUs
 		INNER JOIN teachers t ON t.id = sub.teacher_id
 		WHERE t.user_id = $1
 		  AND ($2 = 0 OR st.class_id = $2)
-		  AND ($3 = '' OR u.name ILIKE $4 OR u.email ILIKE $4 OR st.roll_no ILIKE $4)
+		  AND ($3 = '' OR u.name ILIKE $4 OR u.email ILIKE $4 OR st.roll_no ILIKE $4 OR st.father_name ILIKE $4 OR st.blood_group ILIKE $4)
 	`
 	var total int64
 	if err := r.pool.QueryRow(ctx, countQuery, teacherUserID, classID, p.Search, searchPattern).Scan(&total); err != nil {
@@ -222,6 +244,8 @@ func (r *pgStudentRepository) ListByTeacherUserID(ctx context.Context, teacherUs
 		SELECT DISTINCT st.id, st.user_id, u.name, u.email, u.is_active,
 		       st.roll_no, st.class_id, c.name, c.section,
 		       COALESCE(st.guardian_name, ''), COALESCE(st.guardian_phone, ''),
+		       COALESCE(st.father_name, ''), COALESCE(st.mother_name, ''), COALESCE(st.gender, ''),
+		       COALESCE(st.religion, ''), COALESCE(st.blood_group, ''),
 		       st.date_of_birth, COALESCE(st.address, ''),
 		       st.created_at, st.updated_at
 		FROM students st
@@ -231,7 +255,7 @@ func (r *pgStudentRepository) ListByTeacherUserID(ctx context.Context, teacherUs
 		INNER JOIN teachers t ON t.id = sub.teacher_id
 		WHERE t.user_id = $1
 		  AND ($2 = 0 OR st.class_id = $2)
-		  AND ($3 = '' OR u.name ILIKE $4 OR u.email ILIKE $4 OR st.roll_no ILIKE $4)
+		  AND ($3 = '' OR u.name ILIKE $4 OR u.email ILIKE $4 OR st.roll_no ILIKE $4 OR st.father_name ILIKE $4 OR st.blood_group ILIKE $4)
 		ORDER BY st.class_id ASC, st.roll_no ASC
 		LIMIT $5 OFFSET $6
 	`
@@ -285,9 +309,11 @@ func (r *pgStudentRepository) Update(ctx context.Context, id int64, input Studen
 	if _, err := tx.Exec(ctx, `
 		UPDATE students
 		SET roll_no = $1, class_id = $2, guardian_name = $3, guardian_phone = $4,
-		    date_of_birth = $5, address = $6, updated_at = NOW()
-		WHERE id = $7
-	`, input.RollNo, input.ClassID, input.GuardianName, input.GuardianPhone, input.DateOfBirth, input.Address, id); err != nil {
+		    date_of_birth = $5, address = $6, father_name = $7, mother_name = $8,
+		    gender = NULLIF($9, ''), religion = $10, blood_group = NULLIF($11, ''), updated_at = NOW()
+		WHERE id = $12
+	`, input.RollNo, input.ClassID, input.GuardianName, input.GuardianPhone, input.DateOfBirth, input.Address,
+		input.FatherName, input.MotherName, input.Gender, input.Religion, input.BloodGroup, id); err != nil {
 		code, _ := pgErrorCode(err)
 		switch code {
 		case "23505":
@@ -348,6 +374,7 @@ func scanStudents(rows pgx.Rows, total int64) ([]models.Student, int64, error) {
 			&st.ID, &st.UserID, &st.Name, &st.Email, &st.IsActive,
 			&st.RollNo, &st.ClassID, &st.ClassName, &st.ClassSection,
 			&st.GuardianName, &st.GuardianPhone,
+			&st.FatherName, &st.MotherName, &st.Gender, &st.Religion, &st.BloodGroup,
 			&dob, &st.Address,
 			&st.CreatedAt, &st.UpdatedAt,
 		); err != nil {
@@ -363,4 +390,29 @@ func scanStudents(rows pgx.Rows, total int64) ([]models.Student, int64, error) {
 		return nil, 0, fmt.Errorf("iterate students: %w", err)
 	}
 	return items, total, nil
+}
+
+// ListByRollNo finds students by roll number. Roll numbers are unique per class, so more than one can match.
+func (r *pgStudentRepository) ListByRollNo(ctx context.Context, rollNo string) ([]models.Student, error) {
+	rows, err := r.pool.Query(ctx, `
+		SELECT st.id, st.user_id, u.name, u.email, u.is_active,
+		       st.roll_no, st.class_id, c.name, c.section,
+		       COALESCE(st.guardian_name, ''), COALESCE(st.guardian_phone, ''),
+		       COALESCE(st.father_name, ''), COALESCE(st.mother_name, ''), COALESCE(st.gender, ''),
+		       COALESCE(st.religion, ''), COALESCE(st.blood_group, ''),
+		       st.date_of_birth, COALESCE(st.address, ''),
+		       st.created_at, st.updated_at
+		FROM students st
+		INNER JOIN users u ON u.id = st.user_id
+		INNER JOIN classes c ON c.id = st.class_id
+		WHERE st.roll_no = $1
+		ORDER BY st.id
+	`, rollNo)
+	if err != nil {
+		return nil, fmt.Errorf("find students by roll: %w", err)
+	}
+	defer rows.Close()
+
+	items, _, err := scanStudents(rows, 0)
+	return items, err
 }

@@ -15,6 +15,11 @@ type Student struct {
 	ClassSection  string    `json:"class_section,omitempty"`
 	GuardianName  string    `json:"guardian_name"`
 	GuardianPhone string    `json:"guardian_phone"`
+	FatherName    string    `json:"father_name"`
+	MotherName    string    `json:"mother_name"`
+	Gender        string    `json:"gender"`
+	Religion      string    `json:"religion"`
+	BloodGroup    string    `json:"blood_group"`
 	DateOfBirth   *string   `json:"date_of_birth"`
 	Address       string    `json:"address"`
 	CreatedAt     time.Time `json:"created_at"`
@@ -30,6 +35,11 @@ type CreateStudentRequest struct {
 	ClassID       int64   `json:"class_id" binding:"required,gt=0"`
 	GuardianName  string  `json:"guardian_name" binding:"max=255"`
 	GuardianPhone string  `json:"guardian_phone" binding:"max=20"`
+	FatherName    string  `json:"father_name" binding:"max=255"`
+	MotherName    string  `json:"mother_name" binding:"max=255"`
+	Gender        string  `json:"gender" binding:"omitempty,oneof=Male Female"`
+	Religion      string  `json:"religion" binding:"max=50"`
+	BloodGroup    string  `json:"blood_group" binding:"omitempty,oneof=A+ A- B+ B- O+ O- AB+ AB-"`
 	DateOfBirth   *string `json:"date_of_birth"`
 	Address       string  `json:"address"`
 }
@@ -43,6 +53,11 @@ type UpdateStudentRequest struct {
 	ClassID       int64   `json:"class_id" binding:"required,gt=0"`
 	GuardianName  string  `json:"guardian_name" binding:"max=255"`
 	GuardianPhone string  `json:"guardian_phone" binding:"max=20"`
+	FatherName    string  `json:"father_name" binding:"max=255"`
+	MotherName    string  `json:"mother_name" binding:"max=255"`
+	Gender        string  `json:"gender" binding:"omitempty,oneof=Male Female"`
+	Religion      string  `json:"religion" binding:"max=50"`
+	BloodGroup    string  `json:"blood_group" binding:"omitempty,oneof=A+ A- B+ B- O+ O- AB+ AB-"`
 	DateOfBirth   *string `json:"date_of_birth"`
 	Address       string  `json:"address"`
 }

@@ -11,6 +11,7 @@ type Teacher struct {
 	IsActive      bool      `json:"is_active"`
 	Phone         string    `json:"phone"`
 	Qualification string    `json:"qualification"`
+	Designation   string    `json:"designation"`
 	CreatedAt     time.Time `json:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at"`
 }
@@ -22,6 +23,7 @@ type CreateTeacherRequest struct {
 	Password      string `json:"password" binding:"required,min=8,max=72"`
 	Phone         string `json:"phone" binding:"max=20"`
 	Qualification string `json:"qualification" binding:"max=255"`
+	Designation   string `json:"designation" binding:"max=100"`
 }
 
 // UpdateTeacherRequest represents payload to update a teacher and linked user account.
@@ -31,4 +33,5 @@ type UpdateTeacherRequest struct {
 	IsActive      *bool  `json:"is_active"`
 	Phone         string `json:"phone" binding:"max=20"`
 	Qualification string `json:"qualification" binding:"max=255"`
+	Designation   string `json:"designation" binding:"max=100"`
 }

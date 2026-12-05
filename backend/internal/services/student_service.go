@@ -48,6 +48,11 @@ func (s *StudentService) Create(ctx context.Context, req models.CreateStudentReq
 		ClassID:       req.ClassID,
 		GuardianName:  strings.TrimSpace(req.GuardianName),
 		GuardianPhone: strings.TrimSpace(req.GuardianPhone),
+		FatherName:    strings.TrimSpace(req.FatherName),
+		MotherName:    strings.TrimSpace(req.MotherName),
+		Gender:        req.Gender,
+		Religion:      strings.TrimSpace(req.Religion),
+		BloodGroup:    req.BloodGroup,
 		DateOfBirth:   dob,
 		Address:       strings.TrimSpace(req.Address),
 	})
@@ -136,6 +141,11 @@ func (s *StudentService) Update(ctx context.Context, id int64, req models.Update
 		ClassID:       req.ClassID,
 		GuardianName:  strings.TrimSpace(req.GuardianName),
 		GuardianPhone: strings.TrimSpace(req.GuardianPhone),
+		FatherName:    strings.TrimSpace(req.FatherName),
+		MotherName:    strings.TrimSpace(req.MotherName),
+		Gender:        req.Gender,
+		Religion:      strings.TrimSpace(req.Religion),
+		BloodGroup:    req.BloodGroup,
 		DateOfBirth:   dob,
 		Address:       strings.TrimSpace(req.Address),
 	})

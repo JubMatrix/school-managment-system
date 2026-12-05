@@ -19,10 +19,10 @@ var (
 
 // TeacherRepository defines persistence operations for teachers.
 type TeacherRepository interface {
-	Create(ctx context.Context, name, email, passwordHash, phone, qualification string) (*models.Teacher, error)
+	Create(ctx context.Context, name, email, passwordHash, phone, qualification, designation string) (*models.Teacher, error)
 	GetByID(ctx context.Context, id int64) (*models.Teacher, error)
 	List(ctx context.Context, p utils.Pagination) ([]models.Teacher, int64, error)
-	Update(ctx context.Context, id int64, name, email string, isActive *bool, phone, qualification string) (*models.Teacher, error)
+	Update(ctx context.Context, id int64, name, email string, isActive *bool, phone, qualification, designation string) (*models.Teacher, error)
 	Delete(ctx context.Context, id int64) error
 }
 
@@ -35,7 +35,7 @@ func NewTeacherRepository(pool *pgxpool.Pool) TeacherRepository {
 	return &pgTeacherRepository{pool: pool}
 }
 
-func (r *pgTeacherRepository) Create(ctx context.Context, name, email, passwordHash, phone, qualification string) (*models.Teacher, error) {
+func (r *pgTeacherRepository) Create(ctx context.Context, name, email, passwordHash, phone, qualification, designation string) (*models.Teacher, error) {
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("begin teacher create tx: %w", err)
@@ -58,12 +58,12 @@ func (r *pgTeacherRepository) Create(ctx context.Context, name, email, passwordH
 	}
 
 	const insertTeacher = `
-		INSERT INTO teachers (user_id, phone, qualification)
-		VALUES ($1, $2, $3)
-		RETURNING id, COALESCE(phone, ''), COALESCE(qualification, ''), created_at, updated_at
+		INSERT INTO teachers (user_id, phone, qualification, designation)
+		VALUES ($1, $2, $3, $4)
+		RETURNING id, COALESCE(phone, ''), COALESCE(qualification, ''), COALESCE(designation, ''), created_at, updated_at
 	`
-	if err := tx.QueryRow(ctx, insertTeacher, t.UserID, phone, qualification).Scan(
-		&t.ID, &t.Phone, &t.Qualification, &t.CreatedAt, &t.UpdatedAt,
+	if err := tx.QueryRow(ctx, insertTeacher, t.UserID, phone, qualification, designation).Scan(
+		&t.ID, &t.Phone, &t.Qualification, &t.Designation, &t.CreatedAt, &t.UpdatedAt,
 	); err != nil {
 		return nil, fmt.Errorf("insert teacher profile: %w", err)
 	}
@@ -77,7 +77,7 @@ func (r *pgTeacherRepository) Create(ctx context.Context, name, email, passwordH
 func (r *pgTeacherRepository) GetByID(ctx context.Context, id int64) (*models.Teacher, error) {
 	const query = `
 		SELECT t.id, t.user_id, u.name, u.email, u.is_active,
-		       COALESCE(t.phone, ''), COALESCE(t.qualification, ''), t.created_at, t.updated_at
+		       COALESCE(t.phone, ''), COALESCE(t.qualification, ''), COALESCE(t.designation, ''), t.created_at, t.updated_at
 		FROM teachers t
 		INNER JOIN users u ON u.id = t.user_id
 		WHERE t.id = $1
@@ -85,7 +85,7 @@ func (r *pgTeacherRepository) GetByID(ctx context.Context, id int64) (*models.Te
 	var t models.Teacher
 	err := r.pool.QueryRow(ctx, query, id).Scan(
 		&t.ID, &t.UserID, &t.Name, &t.Email, &t.IsActive,
-		&t.Phone, &t.Qualification, &t.CreatedAt, &t.UpdatedAt,
+		&t.Phone, &t.Qualification, &t.Designation, &t.CreatedAt, &t.UpdatedAt,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -112,7 +112,7 @@ func (r *pgTeacherRepository) List(ctx context.Context, p utils.Pagination) ([]m
 
 	const listQuery = `
 		SELECT t.id, t.user_id, u.name, u.email, u.is_active,
-		       COALESCE(t.phone, ''), COALESCE(t.qualification, ''), t.created_at, t.updated_at
+		       COALESCE(t.phone, ''), COALESCE(t.qualification, ''), COALESCE(t.designation, ''), t.created_at, t.updated_at
 		FROM teachers t
 		INNER JOIN users u ON u.id = t.user_id
 		WHERE ($1 = '' OR u.name ILIKE $2 OR u.email ILIKE $2 OR COALESCE(t.qualification, '') ILIKE $2)
@@ -130,7 +130,7 @@ func (r *pgTeacherRepository) List(ctx context.Context, p utils.Pagination) ([]m
 		var t models.Teacher
 		if err := rows.Scan(
 			&t.ID, &t.UserID, &t.Name, &t.Email, &t.IsActive,
-			&t.Phone, &t.Qualification, &t.CreatedAt, &t.UpdatedAt,
+			&t.Phone, &t.Qualification, &t.Designation, &t.CreatedAt, &t.UpdatedAt,
 		); err != nil {
 			return nil, 0, fmt.Errorf("scan teacher: %w", err)
 		}
@@ -142,7 +142,7 @@ func (r *pgTeacherRepository) List(ctx context.Context, p utils.Pagination) ([]m
 	return items, total, nil
 }
 
-func (r *pgTeacherRepository) Update(ctx context.Context, id int64, name, email string, isActive *bool, phone, qualification string) (*models.Teacher, error) {
+func (r *pgTeacherRepository) Update(ctx context.Context, id int64, name, email string, isActive *bool, phone, qualification, designation string) (*models.Teacher, error) {
 	tx, err := r.pool.Begin(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("begin teacher update tx: %w", err)
@@ -185,10 +185,10 @@ func (r *pgTeacherRepository) Update(ctx context.Context, id int64, name, email 
 
 	err = tx.QueryRow(ctx, `
 		UPDATE teachers
-		SET phone = $1, qualification = $2, updated_at = NOW()
-		WHERE id = $3
-		RETURNING id, COALESCE(phone, ''), COALESCE(qualification, ''), created_at, updated_at
-	`, phone, qualification, id).Scan(&t.ID, &t.Phone, &t.Qualification, &t.CreatedAt, &t.UpdatedAt)
+		SET phone = $1, qualification = $2, designation = $3, updated_at = NOW()
+		WHERE id = $4
+		RETURNING id, COALESCE(phone, ''), COALESCE(qualification, ''), COALESCE(designation, ''), created_at, updated_at
+	`, phone, qualification, designation, id).Scan(&t.ID, &t.Phone, &t.Qualification, &t.Designation, &t.CreatedAt, &t.UpdatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("update teacher profile: %w", err)
 	}
