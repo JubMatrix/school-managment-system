@@ -68,7 +68,7 @@ All tables have `id` (primary key), `created_at`, `updated_at`. Use foreign keys
 - `fees` (student_id, title, amount, due_date, status: paid|unpaid, paid_at)
 - `notices` (title, body, audience: all|teachers|students, created_by)
 
-Grade scale: 80+ = A+, 70+ = A, 60+ = B, 50+ = C, 40+ = D, below 40 = F.
+Grade scale (Bangladesh GPA system): 80+ = A+ (5.00), 70+ = A (4.00), 60+ = A- (3.50), 50+ = B (3.00), 40+ = C (2.00), 33+ = D (1.00), below 33 = F (0.00). One F makes the GPA 0.00.
 
 ---
 
@@ -138,12 +138,12 @@ Complete each phase fully (code + manual test) before moving to the next.
 - [x] **Phase 3: Auth**: login, JWT middleware, role middleware, `/me`, change password
 - [x] **Phase 4: Classes, Subjects, Teachers, Students**: full CRUD with validation, pagination and search
 - [x] **Phase 5: Attendance**: mark (bulk per class per date), view, per-student and per-class reports
-- [ ] **Phase 6: Exams & Marks**: create exams, enter marks, result calculation (total, percentage, grade), result sheet per student and per class
-- [ ] **Phase 7: Fees and Notices**
-- [ ] **Phase 8: Dashboard endpoints**: counts per role
+- [x] **Phase 6: Exams & Marks**: create exams, enter marks, result calculation (total, percentage, grade), result sheet per student and per class
+- [x] **Phase 7: Fees and Notices**
+- [x] **Phase 8: Dashboard endpoints**: counts per role
 - [ ] **Phase 9: Backend tests**: unit tests for auth, grade calculation and key handlers; fix bugs
-- [ ] **Phase 10: Frontend**: login, protected routes, role-based layouts, then pages for each module
-- [ ] **Phase 11: Polish**: loading and error states, form validation messages, seed demo data, responsive layout check
+- [x] **Phase 10: Frontend**: login, protected routes, role-based layouts, then pages for each module
+- [x] **Phase 11: Polish**: loading and error states, form validation messages, seed demo data, responsive layout check
 - [ ] **Phase 12: Docs and delivery**: README (setup, env vars, run steps, API list, ERD image), Dockerfile (optional), final end-to-end test of every role
 
 ---
