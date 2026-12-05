@@ -12,9 +12,9 @@ Goal: A working, well-structured school management system built fast, without cu
 | Layer | Choice |
 |---|---|
 | Backend | **Go** (latest stable), **Gin** router |
-| Database | **PostgreSQL 18** (database name: `school_management`) |
-| DB access | `pgx` (pgxpool), plain SQL, no heavy ORM |
-| Migrations | `golang-migrate` (SQL files in `backend/migrations`) |
+| Database | **SQLite**, one file `backend/data/school.db` (`modernc.org/sqlite`, pure Go) |
+| DB access | `database/sql`, plain SQL, no heavy ORM |
+| Schema + seed | `database/schema.sql` and `database/seed.sql`, run automatically on the first start |
 | Auth | JWT (access token) + bcrypt password hashing |
 | Config | `.env` file, loaded at startup (never committed) |
 | Frontend | **React + Vite**, React Router, Axios |
@@ -91,7 +91,7 @@ school-management-system/
 │   │   ├── repository/
 │   │   ├── services/
 │   │   └── utils/
-│   ├── migrations/
+│   ├── data/            (school.db, made on first run)
 │   ├── .env.example
 │   └── go.mod
 └── frontend/
@@ -133,7 +133,7 @@ Flow: **handler -> service -> repository -> database**. Handlers never contain S
 Complete each phase fully (code + manual test) before moving to the next.
 
 - [x] **Phase 0: Repo setup**: folders, `git init`, `.gitignore` (include `.env`, `node_modules`), `.env.example`, README stub
-- [x] **Phase 1: Backend skeleton**: `go mod init`, config loader, pgx connection pool, Gin server, `GET /api/v1/health`, graceful shutdown, CORS for the frontend
+- [x] **Phase 1: Backend skeleton**: `go mod init`, config loader, database connection, Gin server, `GET /api/v1/health`, graceful shutdown, CORS for the frontend
 - [x] **Phase 2: Migrations**: all tables from section 4, up and down files, a seed script with one admin user
 - [x] **Phase 3: Auth**: login, JWT middleware, role middleware, `/me`, change password
 - [x] **Phase 4: Classes, Subjects, Teachers, Students**: full CRUD with validation, pagination and search
@@ -175,11 +175,8 @@ Complete each phase fully (code + manual test) before moving to the next.
 
 ```
 APP_PORT=8080
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=change_me
-DB_NAME=school_management
-JWT_SECRET=change_me_to_a_long_random_string
+DATABASE_PATH=data/school.db
+SQL_DIR=../database
+JWT_SECRET=
 JWT_EXPIRY_HOURS=24
 ```

@@ -34,3 +34,6 @@ frontend/build/
 # OS files
 .DS_Store
 Thumbs.db
+
+# SQLite database (made on the first run)
+backend/data/

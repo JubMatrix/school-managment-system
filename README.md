@@ -9,15 +9,15 @@ Made for Web Technology Project 250.
 
 ## Tech Stack
 
-- **Backend:** Go, Gin, PostgreSQL, pgx, golang-migrate, JWT + bcrypt
+- **Backend:** Go, Gin, SQLite (`modernc.org/sqlite`, pure Go, no C compiler needed), JWT + bcrypt
 - **Frontend:** React, Vite, React Router, Axios
 
 ## Prerequisites
 
 - Go 1.21+
-- PostgreSQL (16 or newer)
 - Node.js 18+ and npm
-- golang-migrate CLI (or run the `.up.sql` files with `psql`, see below)
+
+Nothing else. There is no database server to install: the whole database is one file.
 
 ## Getting Started
 
@@ -28,35 +28,37 @@ git clone https://github.com/JubMatrix/school-managment-system.git
 cd school-managment-system
 ```
 
-### 2. Set up the database
+### 2. The database
 
-Create a PostgreSQL database named `school_management`.
+The database is the file `backend/data/school.db`. It is made automatically the first time the
+server starts:
 
-### 3. Configure environment variables
+- `database/schema.sql` creates the tables (it runs on every start and never touches existing data)
+- `database/seed.sql` loads the admin user and the demo data, only when the database is empty
+
+The demo data has classes 3 to 10 (sections A and B), 10 teachers, 110 subjects, 80 students
+(10 per class), two exams with full marksheets, 10 school days of attendance, fees, notices and a few
+inbox messages.
+
+To start again with fresh demo data, stop the server and delete the `backend/data` folder.
+
+### 3. Environment variables (optional)
 
 ```bash
 cp backend/.env.example backend/.env
-# Edit backend/.env with your database password and a strong JWT secret
 ```
 
-### 4. Run migrations, the admin user and the demo data
+Everything has a default, so this step can be skipped. Without `JWT_SECRET` a random secret is made
+once and saved in `backend/data/jwt_secret`.
+
+### 4. Check the build (optional)
 
 ```bash
 cd backend
-migrate -path migrations -database "postgres://postgres:YOUR_PASSWORD@localhost:5432/school_management?sslmode=disable" up
-psql -U postgres -h localhost -d school_management -f migrations/seed.sql
-psql -U postgres -h localhost -d school_management -f migrations/demo_seed.sql
+go vet ./...
+go test ./...
+cd ..
 ```
-
-Without the migrate CLI, run the two `.up.sql` files in order instead:
-
-```bash
-psql -U postgres -h localhost -d school_management -f migrations/000001_init_schema.up.sql
-psql -U postgres -h localhost -d school_management -f migrations/000002_school_portal.up.sql
-```
-
-`demo_seed.sql` is optional. It adds classes 3 to 10 (sections A and B), 10 teachers, 80 students,
-two exams with full marksheets, 10 days of attendance, fees and notices. Running it twice is safe.
 
 ### 5. Build the website and start the server
 
@@ -128,12 +130,9 @@ Class position is ranked by GPA, then by total marks.
 | Variable | Description | Default |
 |---|---|---|
 | `APP_PORT` | Server port | `8080` |
-| `DB_HOST` | Database host | `localhost` |
-| `DB_PORT` | Database port | `5432` |
-| `DB_USER` | Database user | `postgres` |
-| `DB_PASSWORD` | Database password | — |
-| `DB_NAME` | Database name | `school_management` |
-| `JWT_SECRET` | Secret key for signing JWTs | — |
+| `DATABASE_PATH` | SQLite database file | `data/school.db` |
+| `SQL_DIR` | Folder with `schema.sql` and `seed.sql` | `../database` |
+| `JWT_SECRET` | Secret key for signing JWTs | random, saved in `data/jwt_secret` |
 | `JWT_EXPIRY_HOURS` | Token lifetime in hours | `24` |
 | `CORS_ORIGINS` | Comma separated origins allowed to call the API | `http://localhost:5173` |
 | `STATIC_DIR` | Folder of the built React app | `../frontend/dist` |
@@ -184,18 +183,21 @@ go test ./...
 school-managment-system/
 ├── PLAN.md
 ├── README.md
+├── database/
+│   ├── schema.sql                all tables
+│   └── seed.sql                  admin + demo data for classes 3 to 10
 ├── backend/
 │   ├── cmd/server/main.go        routes and wiring
 │   ├── internal/
 │   │   ├── config/               .env loader
-│   │   ├── database/             pgx pool
+│   │   ├── database/             opens SQLite, runs schema.sql and seed.sql
 │   │   ├── handlers/             HTTP handlers (+ serving the React build)
 │   │   ├── middleware/           JWT, roles, rate limit, body limit
 │   │   ├── models/
 │   │   ├── repository/           SQL
 │   │   ├── services/             business logic (grading, GPA, positions, fees…)
 │   │   └── utils/
-│   ├── migrations/               000001 schema, 000002 school portal, seed.sql, demo_seed.sql
+│   ├── data/                     school.db (made on the first run, not in git)
 │   ├── .env.example
 │   └── go.mod
 └── frontend/
