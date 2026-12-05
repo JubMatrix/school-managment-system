@@ -53,7 +53,9 @@ func handleDomainError(c *gin.Context, err error, fallbackMsg string) {
 	switch {
 	case errors.Is(err, services.ErrInvalidInput):
 		utils.Error(c, http.StatusBadRequest, err.Error())
-	case errors.Is(err, repository.ErrBadRef):
+	case errors.Is(err, repository.ErrBadRef),
+		errors.Is(err, repository.ErrMarkMismatch),
+		errors.Is(err, repository.ErrMarksOverTotal):
 		utils.Error(c, http.StatusBadRequest, err.Error())
 	case errors.Is(err, services.ErrForbidden):
 		utils.Error(c, http.StatusForbidden, err.Error())
@@ -62,6 +64,9 @@ func handleDomainError(c *gin.Context, err error, fallbackMsg string) {
 		errors.Is(err, repository.ErrSubjectNotFound),
 		errors.Is(err, repository.ErrStudentNotFound),
 		errors.Is(err, repository.ErrUserNotFound),
+		errors.Is(err, repository.ErrExamNotFound),
+		errors.Is(err, repository.ErrFeeNotFound),
+		errors.Is(err, repository.ErrNoticeNotFound),
 		errors.Is(err, repository.ErrNotFound):
 		utils.Error(c, http.StatusNotFound, err.Error())
 	case errors.Is(err, repository.ErrClassExists),
